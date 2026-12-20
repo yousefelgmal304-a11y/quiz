@@ -1,0 +1,1869 @@
+<!DOCTYPE html>
+<html lang="en" dir="ltr">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>CHM 3101 - Interactive Quiz</title>
+    <style>
+        :root {
+            --primary: #2563eb;
+            --primary-dark: #1d4ed8;
+            --success: #16a34a;
+            --success-bg: #dcfce7;
+            --danger: #dc2626;
+            --danger-bg: #fee2e2;
+            --bg: #f8fafc;
+            --card: #ffffff;
+            --text: #0f172a;
+            --muted: #64748b;
+            --border: #e2e8f0;
+        }
+
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+            font-family: system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+        }
+
+        body {
+            background-color: var(--bg);
+            color: var(--text);
+            min-height: 100vh;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            padding: 20px;
+            line-height: 1.6;
+        }
+
+        .container {
+            width: 100%;
+            max-width: 820px;
+            background: var(--card);
+            border-radius: 16px;
+            box-shadow: 0 10px 25px -5px rgba(0, 0, 0, 0.08), 0 8px 10px -6px rgba(0, 0, 0, 0.04);
+            border: 1px solid var(--border);
+            overflow: hidden;
+        }
+
+        .header {
+            background: var(--primary);
+            color: white;
+            padding: 20px 24px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            flex-wrap: wrap;
+            gap: 12px;
+        }
+
+        .header h1 {
+            font-size: 1.25rem;
+            font-weight: 700;
+        }
+
+        .header-subtitle {
+            font-size: 0.85rem;
+            opacity: 0.9;
+        }
+
+        .lang-btn {
+            background: rgba(255, 255, 255, 0.2);
+            color: white;
+            border: 1px solid rgba(255, 255, 255, 0.4);
+            padding: 8px 14px;
+            border-radius: 8px;
+            cursor: pointer;
+            font-size: 0.9rem;
+            font-weight: 600;
+            transition: background 0.2s;
+        }
+
+        .lang-btn:hover {
+            background: rgba(255, 255, 255, 0.3);
+        }
+
+        .content {
+            padding: 28px 24px;
+        }
+
+        /* Start Screen */
+        .start-screen {
+            text-align: center;
+            padding: 20px 10px;
+        }
+
+        .start-screen h2 {
+            font-size: 1.6rem;
+            margin-bottom: 12px;
+            color: var(--text);
+        }
+
+        .start-screen p {
+            color: var(--muted);
+            margin-bottom: 24px;
+            font-size: 1rem;
+        }
+
+        .info-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+            gap: 12px;
+            margin-bottom: 28px;
+        }
+
+        .info-box {
+            background: var(--bg);
+            padding: 14px;
+            border-radius: 10px;
+            border: 1px solid var(--border);
+        }
+
+        .info-box strong {
+            display: block;
+            font-size: 1.2rem;
+            color: var(--primary);
+        }
+
+        .info-box span {
+            font-size: 0.85rem;
+            color: var(--muted);
+        }
+
+        /* Quiz Controls & Progress */
+        .top-bar {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 12px;
+            font-size: 0.95rem;
+            font-weight: 600;
+            color: var(--muted);
+            flex-wrap: wrap;
+            gap: 8px;
+        }
+
+        .section-badge {
+            background: #e0f2fe;
+            color: #0369a1;
+            padding: 4px 10px;
+            border-radius: 999px;
+            font-size: 0.8rem;
+            font-weight: 600;
+        }
+
+        .progress-track {
+            width: 100%;
+            height: 8px;
+            background: var(--border);
+            border-radius: 999px;
+            overflow: hidden;
+            margin-bottom: 24px;
+        }
+
+        .progress-fill {
+            height: 100%;
+            background: var(--primary);
+            width: 0%;
+            transition: width 0.3s ease;
+        }
+
+        /* Question Card */
+        .question-meta {
+            font-size: 0.85rem;
+            color: var(--muted);
+            margin-bottom: 8px;
+            font-weight: 500;
+        }
+
+        .question-text {
+            font-size: 1.15rem;
+            font-weight: 600;
+            margin-bottom: 20px;
+            color: var(--text);
+            white-space: pre-line;
+        }
+
+        .options-list {
+            display: flex;
+            flex-direction: column;
+            gap: 12px;
+            margin-bottom: 28px;
+        }
+
+        .option-btn {
+            display: flex;
+            align-items: flex-start;
+            gap: 12px;
+            width: 100%;
+            text-align: inherit;
+            background: white;
+            border: 2px solid var(--border);
+            border-radius: 12px;
+            padding: 14px 16px;
+            font-size: 1rem;
+            color: var(--text);
+            cursor: pointer;
+            transition: all 0.15s ease;
+        }
+
+        .option-btn:hover {
+            border-color: #93c5fd;
+            background: #f8fafc;
+        }
+
+        .option-btn.selected {
+            border-color: var(--primary);
+            background: #eff6ff;
+            font-weight: 600;
+        }
+
+        .option-letter {
+            min-width: 28px;
+            height: 28px;
+            border-radius: 8px;
+            background: var(--bg);
+            border: 1px solid var(--border);
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            font-weight: 700;
+            font-size: 0.9rem;
+            color: var(--muted);
+        }
+
+        .option-btn.selected .option-letter {
+            background: var(--primary);
+            color: white;
+            border-color: var(--primary);
+        }
+
+        /* Navigation Buttons */
+        .nav-buttons {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            gap: 12px;
+            flex-wrap: wrap;
+            padding-top: 16px;
+            border-top: 1px solid var(--border);
+        }
+
+        .btn {
+            padding: 11px 20px;
+            border-radius: 10px;
+            border: none;
+            font-size: 0.95rem;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.2s;
+        }
+
+        .btn-primary {
+            background: var(--primary);
+            color: white;
+        }
+
+        .btn-primary:hover {
+            background: var(--primary-dark);
+        }
+
+        .btn-secondary {
+            background: #e2e8f0;
+            color: var(--text);
+        }
+
+        .btn-secondary:hover {
+            background: #cbd5e1;
+        }
+
+        .btn-danger {
+            background: var(--danger);
+            color: white;
+        }
+
+        .btn-danger:hover {
+            background: #b91c1c;
+        }
+
+        .btn-success {
+            background: var(--success);
+            color: white;
+        }
+
+        .btn-success:hover {
+            background: #15803d;
+        }
+
+        .btn:disabled {
+            opacity: 0.5;
+            cursor: not-allowed;
+        }
+
+        /* Results Screen */
+        .results-summary {
+            text-align: center;
+            margin-bottom: 24px;
+        }
+
+        .score-circle {
+            width: 140px;
+            height: 140px;
+            border-radius: 50%;
+            background: #eff6ff;
+            border: 8px solid var(--primary);
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            margin: 0 auto 20px;
+        }
+
+        .score-percent {
+            font-size: 2rem;
+            font-weight: 800;
+            color: var(--primary);
+        }
+
+        .score-fraction {
+            font-size: 0.95rem;
+            color: var(--muted);
+            font-weight: 600;
+        }
+
+        .stats-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(140px, 1fr));
+            gap: 12px;
+            margin-bottom: 24px;
+        }
+
+        .stat-card {
+            padding: 14px;
+            border-radius: 12px;
+            border: 1px solid var(--border);
+            text-align: center;
+        }
+
+        .stat-card.correct {
+            background: var(--success-bg);
+            border-color: #86efac;
+            color: #166534;
+        }
+
+        .stat-card.wrong {
+            background: var(--danger-bg);
+            border-color: #fca5a5;
+            color: #991b1b;
+        }
+
+        .stat-card.unanswered {
+            background: #f1f5f9;
+            border-color: #cbd5e1;
+            color: #334155;
+        }
+
+        .stat-card strong {
+            display: block;
+            font-size: 1.5rem;
+        }
+
+        .action-row {
+            display: flex;
+            justify-content: center;
+            gap: 12px;
+            flex-wrap: wrap;
+            margin-bottom: 28px;
+        }
+
+        /* Review Section */
+        .review-container {
+            display: none;
+            flex-direction: column;
+            gap: 18px;
+            margin-top: 20px;
+            border-top: 2px solid var(--border);
+            padding-top: 24px;
+        }
+
+        .review-item {
+            border: 1px solid var(--border);
+            border-radius: 12px;
+            padding: 18px;
+            background: #fff;
+        }
+
+        .review-item.is-correct {
+            border-left: 5px solid var(--success);
+        }
+
+        html[dir="rtl"] .review-item.is-correct {
+            border-left: 1px solid var(--border);
+            border-right: 5px solid var(--success);
+        }
+
+        .review-item.is-wrong {
+            border-left: 5px solid var(--danger);
+        }
+
+        html[dir="rtl"] .review-item.is-wrong {
+            border-left: 1px solid var(--border);
+            border-right: 5px solid var(--danger);
+        }
+
+        .review-status {
+            display: inline-block;
+            font-size: 0.8rem;
+            font-weight: 700;
+            padding: 3px 10px;
+            border-radius: 999px;
+            margin-bottom: 8px;
+        }
+
+        .review-status.correct {
+            background: var(--success-bg);
+            color: #166534;
+        }
+
+        .review-status.wrong {
+            background: var(--danger-bg);
+            color: #991b1b;
+        }
+
+        .review-opt {
+            padding: 8px 12px;
+            border-radius: 8px;
+            margin-top: 6px;
+            font-size: 0.95rem;
+            border: 1px solid var(--border);
+        }
+
+        .review-opt.correct-ans {
+            background: var(--success-bg);
+            border-color: #86efac;
+            color: #14532d;
+            font-weight: 600;
+        }
+
+        .review-opt.user-wrong {
+            background: var(--danger-bg);
+            border-color: #fca5a5;
+            color: #7f1d1d;
+            font-weight: 600;
+        }
+
+        .explanation-box {
+            margin-top: 12px;
+            padding: 12px;
+            background: #f8fafc;
+            border-radius: 8px;
+            border: 1px solid var(--border);
+            font-size: 0.92rem;
+            color: #334155;
+            direction: rtl;
+            text-align: right;
+        }
+
+        .hidden {
+            display: none !important;
+        }
+
+        @media (max-width: 600px) {
+            body {
+                padding: 10px;
+            }
+
+            .content {
+                padding: 20px 16px;
+            }
+
+            .nav-buttons {
+                flex-direction: column;
+                align-items: stretch;
+            }
+
+            .nav-right {
+                display: flex;
+                gap: 8px;
+                width: 100%;
+            }
+
+            .nav-right .btn {
+                flex: 1;
+            }
+        }
+    </style>
+</head>
+
+<body>
+
+    <div class="container">
+        <div class="header">
+            <div>
+                <h1 id="headerTitle">CHM 3101 - Interactive Quiz</h1>
+                <div class="header-subtitle" id="headerSubtitle">Spectrophotometric Methods of Analysis (II)</div>
+            </div>
+            <button class="lang-btn" id="langToggle" onclick="toggleLanguage()">العربية</button>
+        </div>
+
+        <div class="content">
+            <!-- Start Screen -->
+            <div id="startScreen" class="start-screen">
+                <h2 id="startHeading">CHM 3101 Question Bank</h2>
+                <p id="startDesc">Mid Term Exam, 2nd Exam & 3rd Exam (All 43 Questions from PDF with Verified Answers &
+                    Explanations)</p>
+                <div class="info-grid">
+                    <div class="info-box">
+                        <strong>43</strong>
+                        <span id="lblTotalQuestions">Total Questions</span>
+                    </div>
+                    <div class="info-box">
+                        <strong>22</strong>
+                        <span id="lblMidterm">Mid Term (AAS)</span>
+                    </div>
+                    <div class="info-box">
+                        <strong>14</strong>
+                        <span id="lblExam2">2nd Exam (AES/ICP)</span>
+                    </div>
+                    <div class="info-box">
+                        <strong>7</strong>
+                        <span id="lblExam3">3rd Exam (AFS)</span>
+                    </div>
+                </div>
+                <button class="btn btn-primary" style="font-size: 1.05rem; padding: 14px 36px;"
+                    onclick="startQuiz(false)" id="startBtn">Start Quiz</button>
+            </div>
+
+            <!-- Quiz Screen -->
+            <div id="quizScreen" class="hidden">
+                <div class="top-bar">
+                    <span id="questionCounter">Question 1 of 43</span>
+                    <span class="section-badge" id="sectionBadge">Mid Term - AAS</span>
+                </div>
+                <div class="progress-track">
+                    <div class="progress-fill" id="progressFill"></div>
+                </div>
+
+                <div class="question-meta" id="questionMeta"></div>
+                <div class="question-text" id="questionText"></div>
+                <div class="options-list" id="optionsList"></div>
+
+                <div class="nav-buttons">
+                    <button class="btn btn-secondary" id="prevBtn" onclick="prevQuestion()">Previous</button>
+                    <div class="nav-right" style="display:flex; gap:10px;">
+                        <button class="btn btn-primary" id="nextBtn" onclick="nextQuestion()">Next</button>
+                        <button class="btn btn-danger" id="finishBtn" onclick="finishQuiz()">Finish Quiz</button>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Result Screen -->
+            <div id="resultScreen" class="hidden">
+                <div class="results-summary">
+                    <h2 id="resultHeading" style="margin-bottom:16px;">Quiz Completed!</h2>
+                    <div class="score-circle">
+                        <span class="score-percent" id="scorePercent">0%</span>
+                        <span class="score-fraction" id="scoreFraction">0 / 43</span>
+                    </div>
+                </div>
+
+                <div class="stats-grid">
+                    <div class="stat-card correct">
+                        <strong id="correctCount">0</strong>
+                        <span id="lblCorrect">Correct</span>
+                    </div>
+                    <div class="stat-card wrong">
+                        <strong id="wrongCount">0</strong>
+                        <span id="lblWrong">Incorrect</span>
+                    </div>
+                    <div class="stat-card unanswered">
+                        <strong id="unansweredCount">0</strong>
+                        <span id="lblUnanswered">Unanswered</span>
+                    </div>
+                </div>
+
+                <div class="action-row">
+                    <button class="btn btn-primary" onclick="toggleReview()" id="reviewBtn">Review Answers</button>
+                    <button class="btn btn-secondary" onclick="startQuiz(false)" id="retryBtn">Retry Quiz</button>
+                    <button class="btn btn-success" onclick="startQuiz(true)" id="shuffleRetryBtn">Retry with Shuffled
+                        Questions</button>
+                </div>
+
+                <div class="review-container" id="reviewContainer"></div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        const questionsData = [
+            // ================= MID TERM EXAM (22 Questions: Q4 - Q25) =================
+            {
+                id: 1,
+                section: "Mid Term - AAS",
+                ref: "Chapter 1: Atomic Absorption Spectroscopy (AAS) - Lecture 1 & 3 (Q4)",
+                q_en: "What is the fundamental principle of atomic absorption spectroscopy?",
+                q_ar: "ما هو المبدأ الأساسي لمطيافية الامتصاص الذري (AAS)؟",
+                options_en: [
+                    "Excited atoms emit radiation at characteristic wavelengths.",
+                    "Ground-state atoms absorb radiation at characteristic wavelengths.",
+                    "Molecules absorb infrared radiation to produce vibrations.",
+                    "Ions are separated according to their mass-to-charge ratios."
+                ],
+                options_ar: [
+                    "تقوم الذرات المثارة بإصدار إشعاع عند أطوال موجية مميزة.",
+                    "تقوم الذرات في الحالة الأرضية بامتصاص إشعاع عند أطوال موجية مميزة.",
+                    "تمتص الجزيئات الأشعة تحت الحمراء لإحداث اهتزازات.",
+                    "يتم فصل الأيونات وفقاً لنسبة الكتلة إلى الشحنة."
+                ],
+                answer: 1,
+                explanation: "يعتمد الامتصاص الذري (AAS) على امتصاص الذرات الحرة في الحالة الأرضية Ground state لأطوال موجية محددة خاصة بكل عنصر للانتقال إلى مستوى طاقة أعلى."
+            },
+            {
+                id: 2,
+                section: "Mid Term - AAS",
+                ref: "Chapter 1: AAS Instrumentation (Monochromators) - Lecture 4 (Q5)",
+                q_en: "What is the principal function of the monochromator in an AAS instrument?",
+                q_ar: "ما هي الوظيفة الأساسية للمونوكروماتور (موحد الطول الموجي) في جهاز الامتصاص الذري (AAS)؟",
+                options_en: [
+                    "To convert ions into neutral atoms.",
+                    "To generate the lamp radiation.",
+                    "To increase the analyte concentration.",
+                    "To isolate the desired analytical wavelength and reject unwanted radiation."
+                ],
+                options_ar: [
+                    "تحويل الأيونات إلى ذرات متعادلة.",
+                    "توليد إشعاع اللمبة.",
+                    "زيادة تركيز المادة المراد تحليلها.",
+                    "عزل الطول الموجي التحليلي المطلوب ورفض الإشعاع غير المرغوب فيه."
+                ],
+                answer: 3,
+                explanation: "وظيفة الـ Monochromator هي عزل خط الانبعاث التحليلي المطلوب للمادة ومنع الإشعاعات الخلفية غير المرغوب فيها الناتجة عن اللهب أو الغاز الموجود في اللمبة من الوصول إلى الكاشف."
+            },
+            {
+                id: 3,
+                section: "Mid Term - AAS",
+                ref: "Chapter 1: Radiation Sources (HCL) - Lecture 2 (Q6)",
+                q_en: "A hollow cathode lamp is operated at an excessively high current. What problem may occur?",
+                q_ar: "تم تشغيل لمبة الكاثود المجوف (HCL) عند تيار مرتفع جداً. ما هي المشكلة التي قد تحدث؟",
+                options_en: [
+                    "The analyte is completely removed from the sample.",
+                    "The flame temperature necessarily falls to zero.",
+                    "All spectral interference is eliminated.",
+                    "Spectral-line broadening and self-absorption may impair analytical performance."
+                ],
+                options_ar: [
+                    "تتم إزالة المادة المحللة بالكامل من العينة.",
+                    "تنخفض درجة حرارة اللهب بالضرورة إلى الصفر.",
+                    "يتم القضاء على جميع التداخلات الطيفية.",
+                    "قد يؤدي اتساع الخط الطيفي والامتصاص الذاتي إلى إضعاف الأداء التحليلي."
+                ],
+                answer: 3,
+                explanation: "التشغيل عند تيار مرتفع جداً يؤدي إلى تكوين سحابة كثيفة من الذرات غير المثارة التي تعيد امتصاص الضوء المنبعث (Self-absorption) وتسبب اتساع الخط الطيفي، مما يقلل الحساسية."
+            },
+            {
+                id: 4,
+                section: "Mid Term - AAS",
+                ref: "Chapter 1: FAAS vs. GFAAS - Lecture 3 & 4 (Q7)",
+                q_en: "An environmental laboratory must determine several metals in many water samples at concentrations well above the method's detection limits. Which approach is generally the most practical starting choice, assuming the method is validated for the analytes and sample matrix?",
+                q_ar: "يجب على مختبر بيئي تقدير عدة فلزات في العديد من عينات المياه بتركيزات أعلى بكثير من حدود الكشف للطريقة. أي خيار يُعد عموماً الأكثر عملية للبدء به، بافتراض أن الطريقة معتمدة للعناصر ومصفوفة العينة؟",
+                options_en: [
+                    "Graphite furnace AAS for every measurement, regardless of concentration or throughput.",
+                    "Cold-vapor AAS for all metals.",
+                    "Hydride-generation AAS for every metal without checking hydride-forming behavior.",
+                    "Flame AAS for suitable elements, with appropriate calibration, quality control, and interference management."
+                ],
+                options_ar: [
+                    "الامتصاص الذري بفرن الجرافيت (GFAAS) لكل قياس بغض النظر عن التركيز أو معدل الإنتاجية.",
+                    "الامتصاص الذري بالبخار البارد لجميع الفلزات.",
+                    "الامتصاص الذري بتوليد الهيدريد لكل فلز دون التحقق من قابليته لتكوين الهيدريد.",
+                    "الامتصاص الذري باللهب (FAAS) للعناصر المناسبة، مع المعايرة المناسبة وضبط الجودة وإدارة التداخلات."
+                ],
+                answer: 3,
+                explanation: "تقنية اللهب (FAAS) هي الأنسب للتحاليل الروتينية ذات التركيزات المناسبة وتتميز بسرعة إنجاز عدد كبير من العينات (High throughput)."
+            },
+            {
+                id: 5,
+                section: "Mid Term - AAS",
+                ref: "Chapter 1: Specialized Vapor Atomization - Lecture 4 (Q8)",
+                q_en: "Why do hydride-generation or cold-vapor AAS improve analytical sensitivity for suitable elements?",
+                q_ar: "لماذا تعمل تقنيتا توليد الهيدريد (HG-AAS) أو البخار البارد (CV-AAS) على تحسين الحساسية التحليلية للعناصر المناسبة؟",
+                options_en: [
+                    "They eliminate the need to convert the analyte into a measurable form.",
+                    "They measure all elements simultaneously at identical wavelengths.",
+                    "They can separate the analyte into a vapor phase and introduce it efficiently into the measurement system.",
+                    "They prevent the analyte from absorbing radiation."
+                ],
+                options_ar: [
+                    "تلغي الحاجة إلى تحويل المادة المحللة إلى صورة قابلة للقياس.",
+                    "تقيس جميع العناصر في وقت واحد عند نفس الأطوال الموجية.",
+                    "يمكنها فصل المادة المحللة في صورة بخار/غاز وإدخالها بكفاءة عالية إلى نظام القياس.",
+                    "تمنع المادة المحللة من امتصاص الإشعاع."
+                ],
+                answer: 2,
+                explanation: "تعمل هذه التقنيات على فصل العنصر كيميائياً في صورة غاز عن باقي مكونات العينة (Matrix Elimination) ونقله بكفاءة تقارب 100% إلى مسار الضوء بدلاً من فقدان معظم العينة في الصرف كما في اللهب."
+            },
+            {
+                id: 6,
+                section: "Mid Term - AAS",
+                ref: "Chapter 1: Calibration & Atomization - Book p. 25 (Q9)",
+                q_en: "Why is a calibration blank used in AAS?",
+                q_ar: "لماذا يُستخدم محلول المعايرة الخالي (Calibration Blank) في الامتصاص الذري (AAS)؟",
+                options_en: [
+                    "To establish the response associated with the reagent or sample preparation matrix in the absence of added analyte.",
+                    "To determine the analyte's boiling point.",
+                    "To generate free atoms without a heat source.",
+                    "To replace all calibration standards."
+                ],
+                options_ar: [
+                    "لتحديد الاستجابة المرتبطة بالكاشف أو مصفوفة تحضير العينة في غياب المادة المحللة المضافة.",
+                    "لتحديد درجة غليان المادة المحللة.",
+                    "لتوليد ذرات حرة دون مصدر حرارة.",
+                    "لاستبدال جميع المحاليل القياسية للمعايرة."
+                ],
+                answer: 0,
+                explanation: "يُستخدم محلول الـ Blank الخالي من العنصر المراد قياسه لتحديد خط الأساس (Baseline) وتعويض أي إشارة ناتجة عن المذيب أو الكواشف."
+            },
+            {
+                id: 7,
+                section: "Mid Term - AAS",
+                ref: "Chapter 1: Beer's Law & Calibration Methods - Lecture 2 (Q10)",
+                q_en: "A calibration standard and a sample contain the same analyte concentration, but the sample gives a different response because of its matrix. Which method of calibration is particularly useful for solve this problem?",
+                q_ar: "يحتوي محلول قياسي للمعايرة وعينة على نفس تركيز المادة المحللة، لكن العينة تعطي استجابة مختلفة بسبب مصفوفتها (Matrix). أي طريقة معايرة مفيدة بشكل خاص لحل هذه المشكلة؟",
+                options_en: [
+                    "Remove the calibration curve and report the raw absorbance.",
+                    "Use a lamp for an unrelated element.",
+                    "Use the standard-additions method to reduce matrix effect.",
+                    "Increase the slit width until both signals are identical."
+                ],
+                options_ar: [
+                    "إزالة منحنى المعايرة والإبلاغ عن الامتصاص الخام.",
+                    "استخدام لمبة لعنصر غير مرتبط.",
+                    "استخدام طريقة الإضافة القياسية (Standard-additions) لتقليل تأثير المصفوفة.",
+                    "زيادة عرض الشق (Slit width) حتى تتطابق الإشارتان."
+                ],
+                answer: 2,
+                explanation: "طريقة الإضافة القياسية (Standard Addition) تُستخدم خصيصاً للتغلب على تداخلات وسط العينة المعقد (Matrix effects) عن طريق إضافة كميات معلومة من الـ Standard مباشرة إلى العينة المجهولة."
+            },
+            {
+                id: 8,
+                section: "Mid Term - AAS",
+                ref: "Chapter 1: Electrothermal Atomization (GFAAS) - Lecture 3 (Q11)",
+                q_en: "Which is an important disadvantage of graphite furnace AAS compared with flame AAS?",
+                q_ar: "ما هو أحد العيوب المهمة للامتصاص الذري بفرن الجرافيت (GFAAS) مقارنة باللهب (FAAS)؟",
+                options_en: [
+                    "It is generally slower and has lower sample throughput.",
+                    "It cannot be used for trace-element analysis.",
+                    "It always requires a larger sample volume.",
+                    "It cannot determine metals in aqueous samples."
+                ],
+                options_ar: [
+                    "هو أبطأ عموماً وذو معدل إنتاجية أقل للعينات.",
+                    "لا يمكن استخدامه لتحليل العناصر الضئيلة.",
+                    "يتطلب دائماً حجماً أكبر من العينة.",
+                    "لا يمكنه تقدير الفلزات في العينات المائية."
+                ],
+                answer: 0,
+                explanation: "عملية التسخين المبرمج في فرن الجرافيت (تجفيف، ترميد، تذرية، تنظيف) بطيئة وتستغرق وقتاً، مما يجعل معدل تحليل العينات (Throughput) أقل من اللهب."
+            },
+            {
+                id: 9,
+                section: "Mid Term - AAS",
+                ref: "Chapter 1: Hydride Generation (HG-AAS) - Lecture 4 (Q12)",
+                q_en: "What is a potential disadvantage of hydride-generation AAS?",
+                q_ar: "ما هو العيب المحتمل للامتصاص الذري بتوليد الهيدريد (HG-AAS)؟",
+                options_en: [
+                    "It cannot be applied to any metalloid.",
+                    "Its applicability is restricted to suitable hydride-forming elements and depends on reaction conditions and analyte chemical form.",
+                    "It does not require chemical reagents.",
+                    "It measures only solid samples."
+                ],
+                options_ar: [
+                    "لا يمكن تطبيقه على أي شبه فلز.",
+                    "يقتصر تطبيقه على العناصر المناسبة المكونة للهيدريد ويعتمد على ظروف التفاعل والشكل الكيميائي للمادة.",
+                    "لا يتطلب كواشف كيميائية.",
+                    "يقيس العينات الصلبة فقط."
+                ],
+                answer: 1,
+                explanation: "من عيوب HG-AAS أنها تقتصر فقط على العناصر القادرة على تكوين هيدريدات متطايرة (مثل As) وتحتاج لتحكم صارم في ظروف التفاعل (الحموضة وتركيز العامل المختزل)."
+            },
+            {
+                id: 10,
+                section: "Mid Term - AAS",
+                ref: "Chapter 1: Radiation Sources (EDL vs. HCL) - Lecture 2 (Q13)",
+                q_en: "What is a potential limitation of an electrodeless discharge lamp (EDL) compared with a hollow cathode lamp (HCL) in atomic absorption spectroscopy (AAS)?",
+                q_ar: "ما هو القيد المحتمل للمبة التفريغ عديمة الأقطاب (EDL) مقارنة بلمبة الكاثود المجوف (HCL) في الامتصاص الذري (AAS)؟",
+                options_en: [
+                    "EDLs cannot produce the characteristic emission lines required for AAS.",
+                    "EDLs always produce lower radiation intensity than HCLs.",
+                    "EDLs may require a separate radiofrequency or microwave excitation source and can be less convenient or more demanding to operate than conventional HCLs.",
+                    "EDLs can be used only for flame atomization and not for GFAAS."
+                ],
+                options_ar: [
+                    "لا تستطيع لمبات EDL إنتاج خطوط الانبعاث المميزة المطلوبة لـ AAS.",
+                    "تنتج لمبات EDL دائماً شدة إشعاع أقل من HCL.",
+                    "قد تتطلب لمبات EDL مصدر إثارة منفصل للترددات الراديوية أو الميكروويف وقد تكون أقل راحة أو أكثر تطلباً في التشغيل من HCL التقليدية.",
+                    "لا يمكن استخدام لمبات EDL إلا للتذرية باللهب وليس لفرن الجرافيت."
+                ],
+                answer: 2,
+                explanation: "تحتاج لمبات EDL إلى مزود طاقة منفصل (RF أو Microwave generator) ووقت إضافي للاستقرار مقارنة بلمبات HCL البسيطة."
+            },
+            {
+                id: 11,
+                section: "Mid Term - AAS",
+                ref: "Chapter 1: Quantitative Analysis & Beer's Law - Lecture 2 (Q14)",
+                q_en: "A calibration curve for zinc is given by: A = 0.040C + 0.010. If the measured absorbance is 0.210, what is the zinc concentration?",
+                q_ar: "منحنى المعايرة للزنك معطى بالمعادلة: A = 0.040C + 0.010. إذا كان الامتصاص المقاس هو 0.210، فما هو تركيز الزنك؟",
+                options_en: ["5.0 mg/L", "4.0 mg/L", "5.25 mg/L", "6.0 mg/L"],
+                options_ar: ["5.0 mg/L", "4.0 mg/L", "5.25 mg/L", "6.0 mg/L"],
+                answer: 0,
+                explanation: "بالتعويض في المعادلة: 0.210 = 0.040C + 0.010 ⇒ 0.200 = 0.040C ⇒ C = 0.200 / 0.040 = 5.0 mg/L."
+            },
+            {
+                id: 12,
+                section: "Mid Term - AAS",
+                ref: "Chapter 1: Beer-Lambert Law - Lecture 2 (Q15)",
+                q_en: "For a copper standard, the absorbance is 0.300 at a concentration of 12 mg/L. Assuming a linear calibration through the origin, what absorbance would be expected at 8 mg/L?",
+                q_ar: "لمحلول قياسي من النحاس، كان الامتصاص 0.300 عند تركيز 12 mg/L. بافتراض معايرة خطية تمر بنقطة الأصل، ما الامتصاص المتوقع عند تركيز 8 mg/L؟",
+                options_en: ["0.100", "0.200", "0.250", "0.400"],
+                options_ar: ["0.100", "0.200", "0.250", "0.400"],
+                answer: 1,
+                explanation: "بما أن العلاقة خطية وتمر بنقطة الأصل (A = k × C) فإن A₂ = 0.300 × (8/12) = 0.200."
+            },
+            {
+                id: 13,
+                section: "Mid Term - AAS",
+                ref: "Chapter 1: Quantitative Analysis & Dilution Factor (Q16)",
+                q_en: "A water sample is diluted by transferring 10 mL into a 100 mL volumetric flask and making up to the mark. FAAS gives a concentration of 2.5 mg/L for the diluted sample. What was the concentration in the original sample?",
+                q_ar: "تم تخفيف عينة ماء بنقل 10 mL إلى دورق حجمي سعة 100 mL وإكمال الحجم للعلامة. أعطى جهاز FAAS تركيزاً قدره 2.5 mg/L للعينة المخففة. ما كان التركيز في العينة الأصلية؟",
+                options_en: ["0.25 mg/L", "2.5 mg/L", "25 mg/L", "250 mg/L"],
+                options_ar: ["0.25 mg/L", "2.5 mg/L", "25 mg/L", "250 mg/L"],
+                answer: 2,
+                explanation: "معامل التخفيف DF = 100 / 10 = 10، إذن التركيز الأصلي = 2.5 × 10 = 25 mg/L."
+            },
+            {
+                id: 14,
+                section: "Mid Term - AAS",
+                ref: "Chapter 1: Flame Atomization - Book p. 27, 30 & Lecture 3 (Q17)",
+                q_en: "Why is it important to control the fuel-to-oxidant ratio in flame atomic absorption spectroscopy (FAAS)?",
+                q_ar: "لماذا من المهم التحكم في نسبة الوقود إلى المؤكسد في مطيافية الامتصاص الذري باللهب (FAAS)؟",
+                options_en: [
+                    "To ensure that all analyte atoms are converted into excited states.",
+                    "To ensure that the flame emits radiation at the analyte's characteristic wavelength.",
+                    "To prevent the sample aerosol from entering the flame.",
+                    "To maintain suitable flame temperature and chemical conditions for efficient atomization while minimizing oxide formation and other chemical interferences."
+                ],
+                options_ar: [
+                    "لضمان تحويل جميع ذرات المادة المحللة إلى حالات مثارة.",
+                    "لضمان أن يصدر اللهب إشعاعاً عند الطول الموجي المميز للمادة.",
+                    "لمنع رذاذ العينة من دخول اللهب.",
+                    "للحفاظ على درجة حرارة مناسبة للهب وظروف كيميائية للتذرية الفعالة مع تقليل تكون الأكاسيد والتداخلات الكيميائية الأخرى."
+                ],
+                answer: 3,
+                explanation: "التحكم في نسبة الوقود للمؤكسد يضبط درجة حرارة اللهب والبيئة الكيميائية (مؤكسدة أو مختزلة) لضمان كفاءة التذرية ومنع تكون الأكاسيد الحرارية المستقرة (Refractory oxides)."
+            },
+            {
+                id: 15,
+                section: "Mid Term - AAS",
+                ref: "Chapter 1: Calibration Curves & Linearity - Lecture 2 (Q18)",
+                q_en: "A calibration curve is linear over a limited concentration range. What is the best analytical practice for a sample whose absorbance falls well above that range?",
+                q_ar: "منحنى المعايرة خطي على مدى تركيز محدود. ما هي أفضل ممارسة تحليلية لعينة يقع امتصاصها أعلى بكثير من ذلك المدى؟",
+                options_en: [
+                    "Extrapolate the calibration line without checking its validity.",
+                    "Report the highest calibration standard as the sample concentration.",
+                    "Assume the detector has failed.",
+                    "Dilute the sample appropriately and remeasure it within the validated calibration range."
+                ],
+                options_ar: [
+                    "تمديد خط المعايرة (Extrapolate) دون التحقق من صلاحيته.",
+                    "الإبلاغ عن أعلى محلول قياسي في المعايرة كتركيز للعينة.",
+                    "افتراض أن الكاشف قد تعطل.",
+                    "تخفيف العينة بشكل مناسب وإعادة قياسها داخل مدى المعايرة المعتمد."
+                ],
+                answer: 3,
+                explanation: "خطية منحنى المعايرة (Linearity) ضرورية للقياس الدقيق، لذا عند خروج العينة عن المدى الخطي يجب تخفيفها (Dilution) لإعادتها داخل المدى المعتمد."
+            },
+            {
+                id: 16,
+                section: "Mid Term - AAS",
+                ref: "Chapter 1: Background Correction (Continuum Source) - Lecture 2 (Q19)",
+                q_en: "What is the main purpose of a deuterium-lamp background correction system in conventional AAS?",
+                q_ar: "ما هو الغرض الرئيسي من نظام تصحيح الخلفية بلمبة الديوتيريوم في الامتصاص الذري التقليدي (AAS)؟",
+                options_en: [
+                    "To generate the analyte's absorption spectrum.",
+                    "To convert analyte ions into neutral atoms.",
+                    "To measure only the analyte's fluorescence.",
+                    "To estimate and correct for broad background absorption and scattering."
+                ],
+                options_ar: [
+                    "لتوليد طيف الامتصاص للمادة المحللة.",
+                    "لتحويل أيونات المادة المحللة إلى ذرات متعادلة.",
+                    "لقياس فلورة المادة المحللة فقط.",
+                    "لتقدير وتصحيح امتصاص الخلفية العريض وتشتت الضوء."
+                ],
+                answer: 3,
+                explanation: "تعمل لمبة الديوتيريوم كمصدر مستمر (Continuum source) لقياس وتصحيح امتصاص الخلفية وتشتت الضوء (Scattering) الناتج عن مكونات العينة."
+            },
+            {
+                id: 17,
+                section: "Mid Term - AAS",
+                ref: "Chapter 1: GFAAS Furnace Program - Lecture 3 (Q20)",
+                q_en: "Which of the following sequences correctly represents the main steps in graphite furnace atomic absorption spectrometry (GFAAS)?",
+                q_ar: "أي من التسلسلات التالية يمثل بشكل صحيح الخطوات الرئيسية في الامتصاص الذري بفرن الجرافيت (GFAAS)؟",
+                options_en: [
+                    "Atomization → Drying → Ashing (Pyrolysis) → Cleaning",
+                    "Drying → Ashing (Pyrolysis) → Atomization → Cleaning",
+                    "Drying → Atomization → Ashing (Pyrolysis) → Cleaning",
+                    "Ashing (Pyrolysis) → Drying → Cleaning → Atomization"
+                ],
+                options_ar: [
+                    "التذرية ← التجفيف ← الترميد (التحلل الحراري) ← التنظيف",
+                    "التجفيف ← الترميد (التحلل الحراري) ← التذرية ← التنظيف",
+                    "التجفيف ← التذرية ← الترميد (التحلل الحراري) ← التنظيف",
+                    "الترميد (التحلل الحراري) ← التجفيف ← التنظيف ← التذرية"
+                ],
+                answer: 1,
+                explanation: "يمر البرنامج الحراري للفرن بتجفيف المذيب (Drying)، ثم حرق وتكسير المصفوفة (Ashing / Pyrolysis)، ثم التذرية السريعة للقياس (Atomization)، وأخيراً رفع الحرارة لتنظيف الأنبوب (Cleaning)."
+            },
+            {
+                id: 18,
+                section: "Mid Term - AAS",
+                ref: "Chapter 1: Choosing an AAS Technique - Lecture 4 (Q21)",
+                q_en: "A sample contains copper (Cu), arsenic (As), and mercury (Hg). Which sequence of techniques is most appropriate for determining these elements by atomic absorption spectrometry (AAS)?",
+                q_ar: "تحتوي عينة على النحاس (Cu) والزرنيخ (As) والزئبق (Hg). أي تسلسل من التقنيات هو الأنسب لتقدير هذه العناصر بمطيافية الامتصاص الذري (AAS)؟",
+                options_en: [
+                    "FAAS for Hg → GFAAS for As → CVAAS for Cu",
+                    "CVAAS for Hg → Hydride Generation AAS (HG-AAS) for As → FAAS for Cu",
+                    "FAAS for As → CVAAS for Cu → GFAAS for Hg",
+                    "GFAAS for all three elements, regardless of concentration"
+                ],
+                options_ar: [
+                    "FAAS للزئبق ← GFAAS للزرنيخ ← CVAAS للنحاس",
+                    "CVAAS للزئبق ← توليد الهيدريد (HG-AAS) للزرنيخ ← FAAS للنحاس",
+                    "FAAS للزرنيخ ← CVAAS للنحاس ← GFAAS للزئبق",
+                    "GFAAS للعناصر الثلاثة جميعها بغض النظر عن التركيز"
+                ],
+                answer: 1,
+                explanation: "يُقاس الزئبق (Hg) حصرياً بطريقة البخار البارد (CVAAS)، والزرنيخ (As) بطريقة توليد الهيدريد (HG-AAS)، بينما النحاس (Cu) يُقاس روتينياً باللهب (FAAS)."
+            },
+            {
+                id: 19,
+                section: "Mid Term - AAS",
+                ref: "Chapter 1: Electrothermal Atomization (GFAAS) - Book p. 33 (Q22)",
+                q_en: "After analyzing a sample by GFAAS, which step is most appropriate to minimize contamination from residual analyte in the next measurement?",
+                q_ar: "بعد تحليل عينة بواسطة GFAAS، أي خطوة هي الأنسب لتقليل التلوث من بقايا المادة المحللة في القياس التالي؟",
+                options_en: [
+                    "Repeat the drying step at a low temperature.",
+                    "Apply a high-temperature cleaning step to remove residual material from the graphite tube.",
+                    "Reduce the atomization temperature in the next analysis.",
+                    "Increase the pyrolysis time without changing the furnace program."
+                ],
+                options_ar: [
+                    "تكرار خطوة التجفيف عند درجة حرارة منخفضة.",
+                    "تطبيق خطوة تنظيف بدرجة حرارة عالية لإزالة المواد المتبقية من أنبوبة الجرافيت.",
+                    "خفض درجة حرارة التذرية في التحليل التالي.",
+                    "زيادة زمن التحلل الحراري دون تغيير برنامج الفرن."
+                ],
+                answer: 1,
+                explanation: "بعد مرحلة التذرية والقياس، يتم رفع درجة حرارة الفرن إلى درجة عالية جداً لتبخير أي بقايا وتنظيف أنبوبة الجرافيت قبل العينة التالية."
+            },
+            {
+                id: 20,
+                section: "Mid Term - AAS",
+                ref: "Chapter 1: Flame Atomization & Nebulizer - Lecture 3 (Q23)",
+                q_en: "An analyst observes poor reproducibility when introducing a viscous sample into flame AAS. Which factor is a plausible cause?",
+                q_ar: "يلاحظ محلل ضعف تكرارية النتائج (Reproducibility) عند إدخال عينة لزجة في جهاز الامتصاص الذري باللهب. أي عامل يُعد سبباً محتملاً؟",
+                options_en: [
+                    "The atomic number changes between replicates.",
+                    "The monochromator converts absorbance into concentration without calibration.",
+                    "Nuclear spin varies with sample viscosity.",
+                    "Differences in sample aspiration and aerosol formation change the amount of analyte reaching the flame."
+                ],
+                options_ar: [
+                    "يتغير العدد الذري بين التكرارات.",
+                    "يحول المونوكروماتور الامتصاص إلى تركيز دون معايرة.",
+                    "يتغير الدوران النووي مع لزوجة العينة.",
+                    "الاختلافات في سحب العينة وتكوين الرذاذ تغير كمية المادة المحللة الواصلة للهب."
+                ],
+                answer: 3,
+                explanation: "العينات اللزجة (Viscous samples) تسبب انسداداً واضطراباً في السحب داخل الـ Nebulizer و Spray chamber، مما يغير كمية الرذاذ الواصلة للهب ويضعف تكرارية النتائج."
+            },
+            {
+                id: 21,
+                section: "Mid Term - AAS",
+                ref: "Chapter 1: Flame Atomization (Nebulization) - Lecture 3 (Q24)",
+                q_en: "What is the main role of the nebulizer in flame AAS?",
+                q_ar: "ما هو الدور الرئيسي للبخاخ (Nebulizer) في الامتصاص الذري باللهب (AAS)؟",
+                options_en: [
+                    "To measure absorbance directly.",
+                    "To separate the analyte isotopes.",
+                    "To convert the liquid sample into an aerosol.",
+                    "To generate element-specific radiation."
+                ],
+                options_ar: [
+                    "قياس الامتصاص مباشرة.",
+                    "فصل نظائر المادة المحللة.",
+                    "تحويل العينة السائلة إلى رذاذ (Aerosol).",
+                    "توليد إشعاع خاص بالعنصر."
+                ],
+                answer: 2,
+                explanation: "يقوم الـ Nebulizer بتحويل العينة السائلة إلى رذاذ دقيق (Aerosol mist) قبل اختلاطه بغازات الوقود والمؤكسد."
+            },
+            {
+                id: 22,
+                section: "Mid Term - AAS",
+                ref: "Chapter 1: FAAS vs. GFAAS - Book p. 27 & Lecture 4 (Q25)",
+                q_en: "A water sample contains sodium at a concentration of 80 mg/L. Which atomic absorption technique is generally the most appropriate for its determination?",
+                q_ar: "تحتوي عينة ماء على الصوديوم بتركيز 80 mg/L. أي تقنية امتصاص ذري هي الأنسب عموماً لتقديره؟",
+                options_en: [
+                    "GFAAS, because it is more sensitive than FAAS.",
+                    "FAAS, because the sodium concentration is suitable for routine flame analysis.",
+                    "GFAAS, because sodium cannot be atomized in a flame.",
+                    "Neither technique, because sodium cannot be determined by AAS."
+                ],
+                options_ar: [
+                    "GFAAS، لأنه أكثر حساسية من FAAS.",
+                    "FAAS، لأن تركيز الصوديوم مناسب للتحليل الروتيني باللهب.",
+                    "GFAAS، لأنه لا يمكن تذرية الصوديوم في اللهب.",
+                    "لا شيء منهما، لأنه لا يمكن تقدير الصوديوم بـ AAS."
+                ],
+                answer: 1,
+                explanation: "الصوديوم من العناصر التي تتذرر بسهولة في لهب Air-Acetylene، وتركيز 80 mg/L يُعد تركيزاً مناسباً للتحليل الروتيني باللهب (FAAS)، بينما يُخصص GFAAS للتركيزات الضئيلة جداً."
+            },
+
+            // ================= 2nd EXAM (14 Questions: Q4 - Q17) =================
+            {
+                id: 23,
+                section: "2nd Exam - AES / ICP-OES",
+                ref: "Chapter 2: Atomic Emission Spectroscopy (ICP-AES) - Book p. 52 (Q4)",
+                q_en: "The presence of both atomic and ionic emission lines in an ICP-OES spectrum indicates that:",
+                q_ar: "يدل وجود خطوط انبعاث ذرية وأيونية معاً في طيف ICP-OES على أن:",
+                options_en: [
+                    "The sample contains two different chemical compounds of the analyte.",
+                    "The plasma is operating below the atomization temperature.",
+                    "The detector is producing false spectral lines.",
+                    "Some analyte species remain neutral while others have undergone ionization."
+                ],
+                options_ar: [
+                    "تحتوي العينة على مركبين كيميائيين مختلفين للمادة المحللة.",
+                    "تعمل البلازما تحت درجة حرارة التذرية.",
+                    "ينتج الكاشف خطوطاً طيفية زائفة.",
+                    "تبقى بعض ذرات المادة المحللة متعادلة بينما تعرض بعضها الآخر للتأين."
+                ],
+                answer: 3,
+                explanation: "درجات الحرارة العالية جداً في بلازما ICP (تصل إلى 6000-10000 K) تنتج كلاً من الذرات المتعادلة المثارة والأيونات المثارة، لذا تظهر خطوط انبعاث ذرية وأيونية معاً."
+            },
+            {
+                id: 24,
+                section: "2nd Exam - AES / ICP-OES",
+                ref: "Chapter 2: ICP-OES Viewing Configurations (Q5)",
+                q_en: "A laboratory must determine a trace element in a relatively dilute aqueous sample using ICP-OES. The instrument offers axial and radial plasma observation. Which configuration would generally provide the better detection sensitivity?",
+                q_ar: "يجب على مختبر تقدير عنصر ضئيل في عينة مائية مخففة نسبياً باستخدام ICP-OES. يوفر الجهاز المشاهدة المحورية (Axial) والقطرية (Radial) للبلازما. أي وضع يوفر حساسية كشف أفضل عموماً؟",
+                options_en: [
+                    "Radial observation, because the plasma is observed through its entire length.",
+                    "Both configurations must provide identical sensitivity because they use the same plasma.",
+                    "Axial observation, because it provides a longer effective observation path through the emitting plasma.",
+                    "Radial observation, because it always collects more emitted photons than axial observation."
+                ],
+                options_ar: [
+                    "المشاهدة القطرية (Radial)، لأنه يتم رصد البلازما عبر طولها بالكامل.",
+                    "يجب أن يوفر الوضعان نفس الحساسية لأنهما يستخدمان نفس البلازما.",
+                    "المشاهدة المحورية (Axial)، لأنها توفر مسار مشاهدة فعال أطول خلال البلازما الباعثة.",
+                    "المشاهدة القطرية، لأنها تجمع دائماً فوتونات منبعثة أكثر من المحورية."
+                ],
+                answer: 2,
+                explanation: "المشاهدة المحورية (Axial viewing) تنظر على طول محور البلازما بالكامل، مما يعطي مساراً بصرياً أطول ويزيد من الحساسية وحد الكشف للعناصر الضئيلة."
+            },
+            {
+                id: 25,
+                section: "2nd Exam - AES / ICP-OES",
+                ref: "Chapter 2: Principles of Atomic Emission - Book p. 13, 47 (Q6)",
+                q_en: "The analyte concentration and sample introduction rate remain constant during ICP-OES analysis, but a small drift in plasma temperature causes a measurable change in line intensity. What is the most direct explanation?",
+                q_ar: "يبقى تركيز المادة المحللة ومعدل إدخال العينة ثابتين أثناء تحليل ICP-OES، ولكن انجرافاً صغيراً في درجة حرارة البلازما يسبب تغيراً ملحوظاً في شدة الخط الطيفي. ما هو التفسير الأكثر مباشرة؟",
+                options_en: [
+                    "The temperature changes the detector's wavelength calibration automatically.",
+                    "The temperature changes the intrinsic energy difference of the analyte transition substantially.",
+                    "The temperature changes the analyte concentration in the original solution.",
+                    "The temperature changes the population of atoms occupying the emitting excited state."
+                ],
+                options_ar: [
+                    "تغير درجة الحرارة معايرة الطول الموجي للكاشف تلقائياً.",
+                    "تغير درجة الحرارة فرق الطاقة الذاتي لانتقال المادة المحللة بشكل كبير.",
+                    "تغير درجة الحرارة تركيز المادة المحللة في المحلول الأصلي.",
+                    "تغير درجة الحرارة عدد (توزيع) الذرات التي تشغل حالة الإثارة الباعثة للضوء."
+                ],
+                answer: 3,
+                explanation: "طبقاً لمعادلة بولتزمان، أي تغير طفيف في درجة حرارة البلازما يؤثر مباشرة على نسبة الذرات الموجودة في حالة الإثارة (Excited-state population) مما يغير شدة الانبعاث."
+            },
+            {
+                id: 26,
+                section: "2nd Exam - AES / ICP-OES",
+                ref: "Chapter 2: Spectral Interferences in ICP-OES (Q7)",
+                q_en: "An emission line from an interfering element lies almost exactly at the analytical wavelength of the target element. Adjacent background correction does not resolve the problem. What is the most defensible next step?",
+                q_ar: "يقع خط انبعاث من عنصر متداخل عند نفس الطول الموجي التحليلي للعنصر المستهدف تقريباً. تصحيح الخلفية المجاور لا يحل المشكلة. ما هي الخطوة التالية الأكثر منطقية؟",
+                options_en: [
+                    "Apply standard addition to remove the interfering emission line.",
+                    "Select another analytical line of the target element that is sufficiently free from overlap.",
+                    "Increase the sample aspiration rate until the analyte line dominates.",
+                    "Increase the RF power until the two emission lines separate."
+                ],
+                options_ar: [
+                    "تطبيق الإضافة القياسية لإزالة خط الانبعاث المتداخل.",
+                    "اختيار خط تحليلي آخر للعنصر المستهدف يكون خالياً بشكل كافٍ من التداخل.",
+                    "زيادة معدل سحب العينة حتى يسود خط المادة المحللة.",
+                    "زيادة قدرة التردد الراديوي (RF) حتى ينفصل خطا الانبعاث."
+                ],
+                answer: 1,
+                explanation: "عند حدوث تداخل طيفي مباشر (Spectral overlap) لا يمكن حله بتصحيح الخلفية، يكون الحل الأمثل هو اختيار خط انبعاث بديل للعنصر المطلوب يكون خالياً من التداخل."
+            },
+            {
+                id: 27,
+                section: "2nd Exam - AES / ICP-OES",
+                ref: "Chapter 2: Flame Emission Spectroscopy - Book p. 47-48 (Q8)",
+                q_en: "Flame emission spectroscopy is particularly effective for determining sodium and potassium. Which atomic property largely explains the strong emission signals obtained for these elements under accessible flame conditions?",
+                q_ar: "مطيافية الانبعاث باللهب فعالة بشكل خاص لتقدير الصوديوم والبوتاسيوم. أي خاصية ذرية تفسر إلى حد كبير إشارات الانبعاث القوية التي يتم الحصول عليها لهذه العناصر تحت ظروف اللهب المتاحة؟",
+                options_en: [
+                    "Their signals arise mainly from molecular fluorescence in the flame.",
+                    "Their atoms have exceptionally high ionization energies that prevent excitation.",
+                    "Their emission lines are produced without electronic transitions.",
+                    "Their relevant excited states can be populated readily at flame temperatures."
+                ],
+                options_ar: [
+                    "تنشأ إشاراتها بشكل أساسي من الفلورة الجزيئية في اللهب.",
+                    "تمتلك ذراتها طاقات تأين عالية استثنائية تمنع الإثارة.",
+                    "تنتج خطوط انبعاثها بدون انتقالات إلكترونية.",
+                    "يمكن الوصول إلى حالات الإثارة الخاصة بها بسهولة عند درجات حرارة اللهب."
+                ],
+                answer: 3,
+                explanation: "تتميز الفلزات القلوية مثل الصوديوم والبوتاسيوم بانخفاض طاقة إثارتها، مما يسمح بوصول عدد كبير من ذراتها إلى حالة الإثارة بسهولة عند درجات حرارة اللهب العادية."
+            },
+            {
+                id: 28,
+                section: "2nd Exam - AES / ICP-OES",
+                ref: "Chapter 2: Laser-Induced Plasma (LIP / LIBS) - Book p. 59 (Q9)",
+                q_en: "A LIBS system is installed on a conveyor belt to identify different metal alloys before recycling. Why is LIBS particularly attractive for this application?",
+                q_ar: "تم تركيب نظام LIBS على سير ناقل للتعرف على السبائك المعدنية المختلفة قبل إعادة التدوير. لماذا تُعد تقنية LIBS جذابة بشكل خاص لهذا التطبيق؟",
+                options_en: [
+                    "It requires complete dissolution of each alloy before analysis.",
+                    "It provides rapid multielement identification at the sample surface and can be integrated into automated sorting systems.",
+                    "It measures the mass-to-charge ratios of metal ions.",
+                    "It provides identical quantitative accuracy for all alloy matrices without calibration."
+                ],
+                options_ar: [
+                    "تتطلب إذابة كاملة لكل سبيكة قبل التحليل.",
+                    "توفر تعريفاً سريعاً لعدة عناصر على سطح العينة ويمكن دمجها في أنظمة الفرز الآلي.",
+                    "تقيس نسب الكتلة إلى الشحنة لأيونات الفلزات.",
+                    "توفر دقة كمية متطابقة لجميع مصفوفات السبائك دون معايرة."
+                ],
+                answer: 1,
+                explanation: "تتيح تقنية LIBS تحليلاً فورياً وسريعاً لعدة عناصر مباشرةً على سطح العينة الصلبة دون حاجة لإذابتها أو تحضيرها، مما يجعلها مثالية لأنظمة الفرز الآلي."
+            },
+            {
+                id: 29,
+                section: "2nd Exam - AES / ICP-OES",
+                ref: "Chapter 2: Quantitative ICP-OES & Dilution (Q10)",
+                q_en: "An ICP-OES calibration curve for an element is described by: S = 0.080C + 0.015, where (S) is the measured signal and (C) is the concentration in mg/L. A sample is diluted five times before analysis and gives a signal of 0.215. What was the analyte concentration in the original sample?",
+                q_ar: "يُوصف منحنى معايرة ICP-OES لعنصر بالمعادلة: S = 0.080C + 0.015، حيث S هي الإشارة المقاسة وC هو التركيز بوحدة mg/L. تم تخفيف عينة 5 مرات قبل التحليل وأعطت إشارة 0.215. ما كان تركيز المادة المحللة في العينة الأصلية؟",
+                options_en: ["10.0 mg/L", "5.0 mg/L", "12.5 mg/L", "2.5 mg/L"],
+                options_ar: ["10.0 mg/L", "5.0 mg/L", "12.5 mg/L", "2.5 mg/L"],
+                answer: 2,
+                explanation: "أولاً نحسب التركيز بعد التخفيف: 0.215 = 0.080C + 0.015 ⇒ C_dil = 0.200 / 0.080 = 2.5 mg/L، ثم نضرب في معامل التخفيف (5): C_orig = 2.5 × 5 = 12.5 mg/L."
+            },
+            {
+                id: 30,
+                section: "2nd Exam - AES / ICP-OES",
+                ref: "Chapter 2: Background Correction in ICP-OES (Q11)",
+                q_en: "During an ICP-OES measurement, the detector records 5250 counts at the analyte emission wavelength. The estimated background contribution is 850 counts. What is the corrected analytical signal?",
+                q_ar: "أثناء قياس ICP-OES، يسجل الكاشف 5250 عدّة (counts) عند الطول الموجي لانبعاث المادة المحللة. المساهمة المقدرة للخلفية هي 850 عدّة. ما هي الإشارة التحليلية المصححة؟",
+                options_en: ["850 counts", "5250 counts", "4400 counts", "6100 counts"],
+                options_ar: ["850 عدّة", "5250 عدّة", "4400 عدّة", "6100 عدّة"],
+                answer: 2,
+                explanation: "الإشارة المصححة = الإشارة الكلية - إشارة الخلفية: 5250 - 850 = 4400 counts."
+            },
+            {
+                id: 31,
+                section: "2nd Exam - AES / ICP-OES",
+                ref: "Chapter 2: Laser-Induced Plasma (LIBS) (Q12)",
+                q_en: "In laser-induced breakdown spectroscopy (LIBS), why is time-gated detection often employed?",
+                q_ar: "في مطيافية الانهيار المستحث بالليزر (LIBS)، لماذا يُستخدم الكشف الزمني البوابي (Time-gated detection) غالباً؟",
+                options_en: [
+                    "To increase the laser wavelength.",
+                    "To eliminate the need for plasma formation.",
+                    "To reduce the contribution of intense early plasma continuum emission before recording characteristic atomic emission lines.",
+                    "To prevent the sample from undergoing ablation."
+                ],
+                options_ar: [
+                    "لزيادة الطول الموجي لليزر.",
+                    "لإلغاء الحاجة إلى تكوين البلازما.",
+                    "لتقليل مساهمة الانبعاث المستمر الشديد المبكر للبلازما قبل تسجيل خطوط الانبعاث الذرية المميزة.",
+                    "لمنع العينة من التعرض للتبخير والاستئصال (Ablation)."
+                ],
+                answer: 2,
+                explanation: "تبدأ البلازما بانبعاث مستمر (Continuum emission) شديد في اللحظات الأولى ويسمح الكشف الزمني (Time-gated) بتأخير القياس قليلاً لتسجيل الخطوط الذرية المميزة بوضوح."
+            },
+            {
+                id: 32,
+                section: "2nd Exam - AES / ICP-OES",
+                ref: "Chapter 2: ICP-OES vs. MIP-OES - Book p. 54, 58 (Q13)",
+                q_en: "A laboratory needs to determine several metals in a complex environmental sample digest containing a high concentration of dissolved salts. Which technique would generally be the more appropriate choice between MIP-OES and ICP-OES?",
+                q_ar: "يحتاج مختبر إلى تقدير عدة فلزات في مهضوم عينة بيئية معقدة تحتوي على تركيز عالٍ من الأملاح الذائبة. أي تقنية ستكون الأنسب عموماً بين MIP-OES وICP-OES؟",
+                options_en: [
+                    "MIP-OES, because microwave plasma always tolerates higher dissolved-solids loading.",
+                    "ICP-OES, because its generally more robust plasma is better suited to complex liquid matrices and multielement analysis.",
+                    "MIP-OES, because it eliminates all physical and spectral interferences.",
+                    "Neither technique, because atomic emission spectroscopy cannot be applied to environmental samples."
+                ],
+                options_ar: [
+                    "MIP-OES، لأن بلازما الميكروويف تتحمل دائماً نسبة أعلى من المواد الصلبة الذائبة.",
+                    "ICP-OES، لأن بلازما ICP الأكثر متانة واستقراراً تناسب بشكل أفضل المصفوفات السائلة المعقدة والتحليل متعدد العناصر.",
+                    "MIP-OES، لأنها تقضي على جميع التداخلات الفيزيائية والطيفية.",
+                    "لا شيء منهما، لأنه لا يمكن تطبيق مطيافية الانبعاث الذري على العينات البيئية."
+                ],
+                answer: 1,
+                explanation: "بلازما ICP أكثر متانة واستقراراً (Robust) وتتعامل بكفاءة أعلى مع العينات المعقدة الغنية بالأملاح الذائبة مقارنة ببلازما الميكروويف."
+            },
+            {
+                id: 33,
+                section: "2nd Exam - AES / ICP-OES",
+                ref: "Chapter 2: ICP-OES Operating Parameters (Q14)",
+                q_en: "An analyst increases the nebulizer gas flow considerably while maintaining the other operating parameters constant. Which outcome is most likely?",
+                q_ar: "قام محلل بزيادة تدفق غاز البخاخ (Nebulizer gas) بشكل كبير مع إبقاء معاملات التشغيل الأخرى ثابتة. ما هي النتيجة الأكثر احتمالاً؟",
+                options_en: [
+                    "The sample aerosol necessarily becomes finer and the analytical signal always increases.",
+                    "The plasma observation region may be displaced or destabilized, and analyte residence time may change.",
+                    "The plasma temperature necessarily increases because more argon is introduced.",
+                    "All analyte atoms are converted into ions."
+                ],
+                options_ar: [
+                    "يصبح رذاذ العينة بالضرورة أدق وتزداد الإشارة التحليلية دائماً.",
+                    "قد يتم إزاحة منطقة مشاهدة البلازما أو زعزعة استقرارها، وقد يتغير زمن بقاء المادة المحللة.",
+                    "تزداد درجة حرارة البلازما بالضرورة لأنه يتم إدخال المزيد من الأرجون.",
+                    "تتحول جميع ذرات المادة المحللة إلى أيونات."
+                ],
+                answer: 1,
+                explanation: "زيادة تدفق غاز البخاخ (Nebulizer gas) بشكل كبير تقلل زمن بقاء الذرات داخل البلازما وقد تزعزع استقرارها أو تزيح منطقة المشاهدة المثلى."
+            },
+            {
+                id: 34,
+                section: "2nd Exam - AES / ICP-OES",
+                ref: "Chapter 2: Laser-Induced Plasma (LIP) - Book p. 59 (Q15)",
+                q_en: "In LIBS, the analytical plasma is generated when:",
+                q_ar: "في تقنية LIBS، تتولد البلازما التحليلية عندما:",
+                options_en: [
+                    "A continuous RF field ionizes argon around a quartz torch.",
+                    "A laser pulse delivers sufficient energy to the sample surface to cause ablation and plasma formation.",
+                    "A hollow cathode lamp excites atoms in a flame.",
+                    "A microwave source heats a nitrogen stream surrounding a sample solution."
+                ],
+                options_ar: [
+                    "يؤين مجال تردد راديوي مستمر غاز الأرجون حول شعلة كوارتز.",
+                    "توصل نبضة ليزر طاقة كافية إلى سطح العينة لإحداث الاستئصال/التبخير (Ablation) وتكوين البلازما.",
+                    "تقوم لمبة الكاثود المجوف بإثارة الذرات في اللهب.",
+                    "يقوم مصدر ميكروويف بتسخين تيار نيتروجين يحيط بمحلول العينة."
+                ],
+                answer: 1,
+                explanation: "تتولد البلازما في LIBS عندما تسقط نبضة ليزر عالية الطاقة على سطح العينة فتؤدي إلى تبخيرها وتأينها (Ablation) مكونة سحابة بلازما."
+            },
+            {
+                id: 35,
+                section: "2nd Exam - AES / ICP-OES",
+                ref: "Chapter 2: MP-AES Limitations - Book p. 58 (Q16)",
+                q_en: "A laboratory routinely analysis geological digests containing high concentrations of dissolved salts. The MP-AES torch repeatedly shows salt deposition and blockage. Which decision would be most appropriate?",
+                q_ar: "يحلل مختبر بشكل روتيني مهضومات جيولوجية تحتوي على تركيزات عالية من الأملاح الذائبة. تُظهر شعلة MP-AES ترسباً وانسداداً متكرراً للأملاح. أي قرار هو الأنسب؟",
+                options_en: [
+                    "Increase the microwave power indefinitely to dissolve the deposited salts.",
+                    "Consider additional dilution or matrix removal, or use ICP-OES with an appropriate high-solids sample introduction system.",
+                    "Increase the nitrogen flow until all dissolved salts evaporate before reaching the torch.",
+                    "Change the analytical wavelength to eliminate the physical blockage."
+                ],
+                options_ar: [
+                    "زيادة قدرة الميكروويف إلى ما لا نهاية لإذابة الأملاح المترسبة.",
+                    "النظر في التخفيف الإضافي أو إزالة المصفوفة، أو استخدام ICP-OES مع نظام إدخال عينات مناسب للأملاح العالية.",
+                    "زيادة تدفق النيتروجين حتى تتبخر جميع الأملاح الذائبة قبل وصولها إلى الشعلة.",
+                    "تغيير الطول الموجي التحليلي لإزالة الانسداد الفيزيائي."
+                ],
+                answer: 1,
+                explanation: "لمنع ترسب الأملاح وانسداد شعلة MP-AES، يجب تخفيف العينة أو إزالة جزء من المصفوفة، أو الانتقال إلى ICP-OES المزود بنظام إدخال مناسب للأملاح العالية."
+            },
+            {
+                id: 36,
+                section: "2nd Exam - AES / ICP-OES",
+                ref: "Chapter 2: Microwave Induced Plasma (MIP / MP-AES) - Book p. 56-57 (Q17)",
+                q_en: "A laboratory located in a remote mining area needs routine determination of metals in prepared aqueous samples. Argon supply is expensive and difficult to maintain. The required detection limits are within the validated capability of the available methods. Which technique would be a rational alternative to conventional ICP-OES?",
+                q_ar: "يحتاج مختبر يقع في منطقة تعدين نائية إلى تقدير روتيني للفلزات في عينات مائية مجهزة. إمداد الأرجون مكلف ويصعب صيانته. حدود الكشف المطلوبة ضمن القدرة المعتمدة للطرق المتاحة. أي تقنية ستكون بديلاً منطقياً لـ ICP-OES التقليدي؟",
+                options_en: [
+                    "LIBS, because it uses a continuously flowing nitrogen plasma.",
+                    "MP-AES, because a nitrogen generator can provide the plasma gas without requiring a continuous argon supply.",
+                    "ICP-OES, because it does not require a plasma gas.",
+                    "Flame emission spectroscopy, because it provides universal multielement detection."
+                ],
+                options_ar: [
+                    "LIBS، لأنه يستخدم بلازما نيتروجين متدفقة باستمرار.",
+                    "MP-AES، لأن مولد النيتروجين يمكنه توفير غاز البلازما دون الحاجة لإمداد مستمر من الأرجون.",
+                    "ICP-OES، لأنه لا يتطلب غاز بلازما.",
+                    "مطيافية الانبعاث باللهب، لأنها توفر كشفاً عالمياً متعدد العناصر."
+                ],
+                answer: 1,
+                explanation: "يُعد MP-AES بديلاً عملياً واقتصادياً لأنه يعمل بغاز النيتروجين الذي يمكن توليده مباشرة عبر مولد نيتروجين دون الحاجة لإمداد مستمر من الأرجون المكلف."
+            },
+
+            // ================= 3rd EXAM - AFS (7 Questions: Q4 - Q10) =================
+            {
+                id: 37,
+                section: "3rd Exam - AFS",
+                ref: "Chapter 3: Atomic Fluorescence Spectroscopy (AFS) - Book p. 69 & Lecture 1 (Q4)",
+                q_en: "In atomic fluorescence spectrometry, the fluorescence intensity is proportional to analyte concentration when:",
+                q_ar: "في مطيافية الفلورة الذرية (AFS)، تتناسب شدة الفلورة طردياً مع تركيز المادة المحللة عندما:",
+                options_en: [
+                    "All analyte atoms are converted into excited atoms.",
+                    "The excitation source intensity and experimental conditions remain constant, and fluorescence is not affected by significant self-absorption or quenching.",
+                    "The excitation radiation is completely absorbed by the atomizer.",
+                    "The detector operates under saturated conditions."
+                ],
+                options_ar: [
+                    "يتم تحويل جميع ذرات المادة المحللة إلى ذرات مثارة.",
+                    "تبقى شدة مصدر الإثارة والظروف التجريبية ثابتة، ولا تتأثر الفلورة بالامتصاص الذاتي الكبير أو الإخماد (Quenching).",
+                    "يتم امتصاص إشعاع الإثارة بالكامل بواسطة المذرّر.",
+                    "يعمل الكاشف تحت ظروف التشبع."
+                ],
+                answer: 1,
+                explanation: "تعتمد شدة الفلورة الذرية طردياً على شدة مصدر الإثارة وثبات الظروف التجريبية، وتظل خطية متناسبة مع التركيز طالما لم تتأثر بالامتصاص الذاتي أو الإخماد (Quenching)."
+            },
+            {
+                id: 38,
+                section: "3rd Exam - AFS",
+                ref: "Chapter 3: AFS Instrumental Setup - Book p. 69 (Q5)",
+                q_en: "Which of the following is most suitable as an excitation source for conventional atomic fluorescence spectrometry?",
+                q_ar: "أي مما يلي هو الأنسب كمصدر إثارة لمطيافية الفلورة الذرية التقليدية (AFS)؟",
+                options_en: [
+                    "A tungsten-halogen lamp.",
+                    "A deuterium lamp.",
+                    "An element-specific hollow cathode lamp.",
+                    "A broadband infrared source."
+                ],
+                options_ar: [
+                    "لمبة التنجستن-هالوجين.",
+                    "لمبة الديوتيريوم.",
+                    "لمبة الكاثود المجوف الخاصة بالعنصر (HCL).",
+                    "مصدر أشعة تحت حمراء عريض النطاق."
+                ],
+                answer: 2,
+                explanation: "تعتمد AFS على إثارة الذرات الحرة بمصدر ضوئي مناسب ذي شدة عالية وتُعد لمبة Hollow Cathode Lamp من المصادر الخطية المستخدمة لإعطاء الإثارة الانتقائية للعنصر وتقليل التداخلات."
+            },
+            {
+                id: 39,
+                section: "3rd Exam - AFS",
+                ref: "Chapter 3: AFS Interferences - Lecture 1 (Slide 3) (Q6)",
+                q_en: "An analyst observes that fluorescence intensity decreases when analyte concentration becomes very high, despite maintaining constant excitation-source intensity. Which phenomenon could explain this behaviour?",
+                q_ar: "يلاحظ محلل أن شدة الفلورة تنخفض عندما يصبح تركيز المادة المحللة مرتفعاً جداً، رغم الحفاظ على ثبات شدة مصدر الإثارة. أي ظاهرة يمكن أن تفسر هذا السلوك؟",
+                options_en: [
+                    "Self-absorption of emitted fluorescence by ground-state analyte atoms.",
+                    "Improved atomization efficiency.",
+                    "Increased detector sensitivity.",
+                    "Complete elimination of spectral interference."
+                ],
+                options_ar: [
+                    "الامتصاص الذاتي (Self-absorption) للفلورة المنبعثة بواسطة ذرات المادة في الحالة الأرضية.",
+                    "تحسن كفاءة التذرية.",
+                    "زيادة حساسية الكاشف.",
+                    "القضاء التام على التداخل الطيفي."
+                ],
+                answer: 0,
+                explanation: "عند التركيزات العالية جداً تزداد الذرات في الحالة الأرضية التي تعترض الفوتونات المنبعثة وتعيد امتصاصها (Self-absorption) قبل وصولها للكاشف بزاوية 90°، مما يخفض إشارة الفلورة."
+            },
+            {
+                id: 40,
+                section: "3rd Exam - AFS",
+                ref: "Chapter 3: Principles of Fluorescence (Stokes Shift) - Lecture 1 (Slide 3) (Q7)",
+                q_en: "Two fluorescence measurements are performed on the same molecular system:\nMeasurement I: Excitation at 400 nm and emission at 500 nm.\nMeasurement II: Excitation at 500 nm and emission at 400 nm.\nWhich interpretation is correct?",
+                q_ar: "تم إجراء قياسين للفلورة على نفس النظام الجزيئي:\nالقياس I: الإثارة عند 400 nm والانبعاث عند 500 nm.\nالقياس II: الإثارة عند 500 nm والانبعاث عند 400 nm.\nأي تفسير هو الصحيح؟",
+                options_en: [
+                    "Both measurements represent Stokes fluorescence.",
+                    "Measurement I represents Stokes fluorescence, while Measurement II represents anti-Stokes fluorescence.",
+                    "Measurement I represents anti-Stokes fluorescence, while Measurement II represents Stokes fluorescence.",
+                    "Both measurements represent resonance fluorescence."
+                ],
+                options_ar: [
+                    "كلا القياسين يمثلان فلورة ستوكس (Stokes).",
+                    "يمثل القياس I فلورة ستوكس، بينما يمثل القياس II فلورة ستوكس العكسية (anti-Stokes).",
+                    "يمثل القياس I فلورة ستوكس العكسية، بينما يمثل القياس II فلورة ستوكس.",
+                    "كلا القياسين يمثلان فلورة الرنين."
+                ],
+                answer: 1,
+                explanation: "في القياس الأول تكون الإثارة بطول موجي أقصر (400 nm) والانبعاث بطول موجي أطول (500 nm أقل طاقة) وهي حالة Stokes fluorescence، والعكس في القياس الثاني يُسمى anti-Stokes fluorescence."
+            },
+            {
+                id: 41,
+                section: "3rd Exam - AFS",
+                ref: "Chapter 3: Comparison between AFS and AAS - Book p. 68, 74 & Lecture 1 (Q8)",
+                q_en: "AFS and AAS are both used for the determination of a trace metal. Which statement correctly distinguishes the analytical signals?",
+                q_ar: "يُستخدم كل من AFS وAAS لتقدير فلز ضئيل. أي عبارة تميز بشكل صحيح بين الإشارتين التحليليتين؟",
+                options_en: [
+                    "AAS measures emitted radiation, whereas AFS measures absorbed radiation.",
+                    "Both techniques measure the decrease in transmitted excitation radiation.",
+                    "AAS measures absorption of characteristic radiation, whereas AFS measures radiation emitted following optical excitation.",
+                    "Both techniques rely exclusively on thermal excitation of atoms."
+                ],
+                options_ar: [
+                    "يقيس AAS الإشعاع المنبعث، بينما يقيس AFS الإشعاع الممتص.",
+                    "تقيس كلتا التقنيتين النقص في إشعاع الإثارة النافذ.",
+                    "يقيس AAS امتصاص الإشعاع المميز، بينما يقيس AFS الإشعاع المنبعث بعد الإثارة الضوئية.",
+                    "تعتمد كلتا التقنيتين حصرياً على الإثارة الحرارية للذرات."
+                ],
+                answer: 2,
+                explanation: "في AAS يمر الضوء عبر السحابة الذرية ويُقاس النقص الناتج عن الامتصاص، أما في AFS فتمتص الذرات ضوء الإثارة ثم تعود للحالة الأرضية مطلقة فوتونات فلورة تُقاس غالباً عند زاوية 90°."
+            },
+            {
+                id: 42,
+                section: "3rd Exam - AFS",
+                ref: "Chapter 3: Limitations & Interferences in HG-AFS - Book p. 70, 73 & Lecture 4 (Q9)",
+                q_en: "In hydride-generation AFS, an analyst obtains poor arsenic recovery from a sample containing high concentrations of transition metals. Which approach would be most appropriate to investigate?",
+                q_ar: "في تقنية AFS بتوليد الهيدريد، يحصل محلل على استرداد ضعيف للزرنيخ من عينة تحتوي على تركيزات عالية من الفلزات الانتقالية. أي نهج هو الأنسب للبحث فيه؟",
+                options_en: [
+                    "Increase the fluorescence detector voltage without changing sample preparation.",
+                    "Investigate matrix interference during hydride generation and introduce suitable separation or masking procedures.",
+                    "Increase the monochromator slit width indefinitely.",
+                    "Replace the excitation lamp with a tungsten-halogen lamp."
+                ],
+                options_ar: [
+                    "زيادة جهد كاشف الفلورة دون تغيير تحضير العينة.",
+                    "دراسة تداخل المصفوفة أثناء توليد الهيدريد وإدخال إجراءات فصل أو إخفاء (Masking) مناسبة.",
+                    "زيادة عرض شق المونوكروماتور إلى ما لا نهاية.",
+                    "استبدال لمبة الإثارة بلمبة تنجستن-هالوجين."
+                ],
+                answer: 1,
+                explanation: "وجود تركيزات عالية من الفلزات الانتقالية يسبب تداخلات كيميائية ومصفوفية أثناء توليد الهيدريد، لذا يجب دراسة تداخل المصفوفة وإدخال خطوات فصل أو إخفاء (Masking) مناسبة."
+            },
+            {
+                id: 43,
+                section: "3rd Exam - AFS",
+                ref: "Chapter 3: AFS Interferences (Quenching) - Lecture 1 (Slide 3) (Q10)",
+                q_en: "A sample produces a lower fluorescence signal after introducing a high concentration of a foreign gas into the atomization cell. The most likely explanation is:",
+                q_ar: "تعطي عينة إشارة فلورة أقل بعد إدخال تركيز عالٍ من غاز غريب إلى خلية التذرية. التفسير الأكثر احتمالاً هو:",
+                options_en: [
+                    "Increased fluorescence quantum yield.",
+                    "Collisional quenching of excited analyte atoms.",
+                    "Increased population of ground-state analyte atoms.",
+                    "Enhanced excitation efficiency."
+                ],
+                options_ar: [
+                    "زيادة المردود الكمي للفلورة.",
+                    "الإخماد التصادمي (Collisional quenching) لذرات المادة المحللة المثارة.",
+                    "زيادة عدد ذرات المادة المحللة في الحالة الأرضية.",
+                    "تحسين كفاءة الإثارة."
+                ],
+                answer: 1,
+                explanation: "عندما تصطدم الذرات المثارة بجزيئات غاز غريب، تفقد طاقة إثارتها بطرق غير إشعاعية (Non-radiative) بدلاً من إطلاق فوتون فلورة، وهو ما يُعرف بالإخماد التصادمي (Collisional quenching)."
+            }
+        ];
+
+        let currentLang = 'en';
+        let quizQuestions = [];
+        let currentIndex = 0;
+        let userAnswers = {};
+
+        const uiText = {
+            en: {
+                headerTitle: "CHM 3101 - Interactive Quiz",
+                headerSubtitle: "Spectrophotometric Methods of Analysis (II)",
+                langBtn: "العربية",
+                startHeading: "CHM 3101 Question Bank",
+                startDesc: "Mid Term Exam, 2nd Exam & 3rd Exam (All 43 Questions from PDF with Verified Answers & Explanations)",
+                lblTotalQuestions: "Total Questions",
+                lblMidterm: "Mid Term (AAS)",
+                lblExam2: "2nd Exam (AES/ICP)",
+                lblExam3: "3rd Exam (AFS)",
+                startBtn: "Start Quiz",
+                prevBtn: "Previous",
+                nextBtn: "Next",
+                finishBtn: "Finish Quiz",
+                resultHeading: "Quiz Completed!",
+                lblCorrect: "Correct",
+                lblWrong: "Incorrect",
+                lblUnanswered: "Unanswered",
+                reviewBtnShow: "Review Answers",
+                reviewBtnHide: "Hide Review",
+                retryBtn: "Retry Quiz",
+                shuffleRetryBtn: "Retry with Shuffled Questions",
+                confirmFinish: "Are you sure you want to finish the quiz and calculate your score?",
+                correctLabel: "Correct Answer",
+                wrongLabel: "Incorrect",
+                unansweredLabel: "Unanswered",
+                yourAnswerLabel: "Your Answer"
+            },
+            ar: {
+                headerTitle: "CHM 3101 - اختبار تفاعلي",
+                headerSubtitle: "الطرق الطيفية للتحليل (II)",
+                langBtn: "English",
+                startHeading: "بنك أسئلة مقرر CHM 3101",
+                startDesc: "امتحان الميدتيرم، الامتحان الثاني، والامتحان الثالث (جميع الأسئلة الـ 43 من الملف بالإجابات والتفسيرات الصحيحة)",
+                lblTotalQuestions: "إجمالي الأسئلة",
+                lblMidterm: "الميدتيرم (AAS)",
+                lblExam2: "الامتحان الثاني (AES)",
+                lblExam3: "الامتحان الثالث (AFS)",
+                startBtn: "ابدأ الاختبار",
+                prevBtn: "السابق",
+                nextBtn: "التالي",
+                finishBtn: "إنهاء الاختبار",
+                resultHeading: "تم إنهاء الاختبار!",
+                lblCorrect: "إجابات صحيحة",
+                lblWrong: "إجابات خاطئة",
+                lblUnanswered: "بدون إجابة",
+                reviewBtnShow: "مراجعة الإجابات",
+                reviewBtnHide: "إخفاء المراجعة",
+                retryBtn: "إعادة الاختبار",
+                shuffleRetryBtn: "إعادة مع خلط الأسئلة",
+                confirmFinish: "هل أنت متأكد من إنهاء الاختبار وحساب النتيجة؟",
+                correctLabel: "إجابة صحيحة",
+                wrongLabel: "إجابة خاطئة",
+                unansweredLabel: "لم تتم الإجابة",
+                yourAnswerLabel: "إجابتك"
+            }
+        };
+
+        function toggleLanguage() {
+            currentLang = currentLang === 'en' ? 'ar' : 'en';
+            document.documentElement.lang = currentLang;
+            document.documentElement.dir = currentLang === 'ar' ? 'rtl' : 'ltr';
+            applyUIText();
+            if (!document.getElementById('quizScreen').classList.contains('hidden')) {
+                renderQuestion();
+            }
+            if (!document.getElementById('resultScreen').classList.contains('hidden')) {
+                renderReview();
+            }
+        }
+
+        function applyUIText() {
+            const t = uiText[currentLang];
+            document.getElementById('headerTitle').textContent = t.headerTitle;
+            document.getElementById('headerSubtitle').textContent = t.headerSubtitle;
+            document.getElementById('langToggle').textContent = t.langBtn;
+            document.getElementById('startHeading').textContent = t.startHeading;
+            document.getElementById('startDesc').textContent = t.startDesc;
+            document.getElementById('lblTotalQuestions').textContent = t.lblTotalQuestions;
+            document.getElementById('lblMidterm').textContent = t.lblMidterm;
+            document.getElementById('lblExam2').textContent = t.lblExam2;
+            document.getElementById('lblExam3').textContent = t.lblExam3;
+            document.getElementById('startBtn').textContent = t.startBtn;
+            document.getElementById('prevBtn').textContent = t.prevBtn;
+            document.getElementById('nextBtn').textContent = t.nextBtn;
+            document.getElementById('finishBtn').textContent = t.finishBtn;
+            document.getElementById('resultHeading').textContent = t.resultHeading;
+            document.getElementById('lblCorrect').textContent = t.lblCorrect;
+            document.getElementById('lblWrong').textContent = t.lblWrong;
+            document.getElementById('lblUnanswered').textContent = t.lblUnanswered;
+            document.getElementById('retryBtn').textContent = t.retryBtn;
+            document.getElementById('shuffleRetryBtn').textContent = t.shuffleRetryBtn;
+
+            const reviewContainer = document.getElementById('reviewContainer');
+            const isVisible = reviewContainer.style.display === 'flex';
+            document.getElementById('reviewBtn').textContent = isVisible ? t.reviewBtnHide : t.reviewBtnShow;
+        }
+
+        function shuffleArray(array) {
+            const copy = array.slice();
+            for (let i = copy.length - 1; i > 0; i--) {
+                const j = Math.floor(Math.random() * (i + 1));
+                [copy[i], copy[j]] = [copy[j], copy[i]];
+            }
+            return copy;
+        }
+
+        function startQuiz(shuffle = false) {
+            quizQuestions = shuffle ? shuffleArray(questionsData) : questionsData.slice();
+            currentIndex = 0;
+            userAnswers = {};
+
+            document.getElementById('startScreen').classList.add('hidden');
+            document.getElementById('resultScreen').classList.add('hidden');
+            document.getElementById('reviewContainer').style.display = 'none';
+            document.getElementById('quizScreen').classList.remove('hidden');
+
+            applyUIText();
+            renderQuestion();
+        }
+
+        function renderQuestion() {
+            const q = quizQuestions[currentIndex];
+            const total = quizQuestions.length;
+            const letters = ['A', 'B', 'C', 'D'];
+
+            document.getElementById('questionCounter').textContent =
+                currentLang === 'en'
+                    ? `Question ${currentIndex + 1} of ${total}`
+                    : `السؤال ${currentIndex + 1} من ${total}`;
+
+            document.getElementById('sectionBadge').textContent = q.section;
+            document.getElementById('progressFill').style.width = `${((currentIndex + 1) / total) * 100}%`;
+            document.getElementById('questionMeta').textContent = q.ref;
+            document.getElementById('questionText').textContent = currentLang === 'en' ? q.q_en : q.q_ar;
+
+            const optionsList = document.getElementById('optionsList');
+            optionsList.innerHTML = '';
+
+            const opts = currentLang === 'en' ? q.options_en : q.options_ar;
+            opts.forEach((optText, idx) => {
+                const btn = document.createElement('button');
+                btn.className = 'option-btn' + (userAnswers[q.id] === idx ? ' selected' : '');
+                btn.onclick = () => selectOption(q.id, idx);
+
+                const letterSpan = document.createElement('span');
+                letterSpan.className = 'option-letter';
+                letterSpan.textContent = letters[idx];
+
+                const textSpan = document.createElement('span');
+                textSpan.textContent = optText;
+
+                btn.appendChild(letterSpan);
+                btn.appendChild(textSpan);
+                optionsList.appendChild(btn);
+            });
+
+            document.getElementById('prevBtn').disabled = currentIndex === 0;
+            document.getElementById('nextBtn').disabled = currentIndex === total - 1;
+        }
+
+        function selectOption(questionId, optionIndex) {
+            userAnswers[questionId] = optionIndex;
+            renderQuestion();
+        }
+
+        function prevQuestion() {
+            if (currentIndex > 0) {
+                currentIndex--;
+                renderQuestion();
+            }
+        }
+
+        function nextQuestion() {
+            if (currentIndex < quizQuestions.length - 1) {
+                currentIndex++;
+                renderQuestion();
+            }
+        }
+
+        function finishQuiz() {
+            const t = uiText[currentLang];
+            if (!confirm(t.confirmFinish)) return;
+
+            let correct = 0;
+            let wrong = 0;
+            let unanswered = 0;
+
+            quizQuestions.forEach(q => {
+                if (userAnswers[q.id] === undefined) {
+                    unanswered++;
+                } else if (userAnswers[q.id] === q.answer) {
+                    correct++;
+                } else {
+                    wrong++;
+                }
+            });
+
+            const total = quizQuestions.length;
+            const percent = Math.round((correct / total) * 100);
+
+            document.getElementById('scorePercent').textContent = `${percent}%`;
+            document.getElementById('scoreFraction').textContent = `${correct} / ${total}`;
+            document.getElementById('correctCount').textContent = correct;
+            document.getElementById('wrongCount').textContent = wrong;
+            document.getElementById('unansweredCount').textContent = unanswered;
+
+            document.getElementById('quizScreen').classList.add('hidden');
+            document.getElementById('resultScreen').classList.remove('hidden');
+            document.getElementById('reviewContainer').style.display = 'none';
+            document.getElementById('reviewBtn').textContent = t.reviewBtnShow;
+        }
+
+        function toggleReview() {
+            const container = document.getElementById('reviewContainer');
+            const t = uiText[currentLang];
+            if (container.style.display === 'flex') {
+                container.style.display = 'none';
+                document.getElementById('reviewBtn').textContent = t.reviewBtnShow;
+            } else {
+                renderReview();
+                container.style.display = 'flex';
+                document.getElementById('reviewBtn').textContent = t.reviewBtnHide;
+            }
+        }
+
+        function renderReview() {
+            const container = document.getElementById('reviewContainer');
+            const t = uiText[currentLang];
+            const letters = ['A', 'B', 'C', 'D'];
+            container.innerHTML = '';
+
+            quizQuestions.forEach((q, idx) => {
+                const userAns = userAnswers[q.id];
+                const isCorrect = userAns === q.answer;
+                const isUnanswered = userAns === undefined;
+
+                const item = document.createElement('div');
+                item.className = 'review-item ' + (isCorrect ? 'is-correct' : 'is-wrong');
+
+                const status = document.createElement('span');
+                status.className = 'review-status ' + (isCorrect ? 'correct' : 'wrong');
+                status.textContent = isCorrect
+                    ? `✓ ${t.correctLabel}`
+                    : isUnanswered
+                        ? `! ${t.unansweredLabel}`
+                        : `✗ ${t.wrongLabel}`;
+                item.appendChild(status);
+
+                const qTitle = document.createElement('div');
+                qTitle.style.fontWeight = '700';
+                qTitle.style.marginBottom = '10px';
+                qTitle.style.whiteSpace = 'pre-line';
+                const qText = currentLang === 'en' ? q.q_en : q.q_ar;
+                qTitle.textContent = `${idx + 1}. ${qText}`;
+                item.appendChild(qTitle);
+
+                const opts = currentLang === 'en' ? q.options_en : q.options_ar;
+                opts.forEach((optText, optIdx) => {
+                    const optDiv = document.createElement('div');
+                    optDiv.className = 'review-opt';
+                    let tag = '';
+                    if (optIdx === q.answer) {
+                        optDiv.classList.add('correct-ans');
+                        tag = ` ✓ (${t.correctLabel})`;
+                    } else if (optIdx === userAns && userAns !== q.answer) {
+                        optDiv.classList.add('user-wrong');
+                        tag = ` ✗ (${t.yourAnswerLabel})`;
+                    }
+                    optDiv.textContent = `${letters[optIdx]}. ${optText}${tag}`;
+                    item.appendChild(optDiv);
+                });
+
+                const exp = document.createElement('div');
+                exp.className = 'explanation-box';
+                exp.innerHTML = `<strong>التفسير:</strong> ${q.explanation}`;
+                item.appendChild(exp);
+
+                container.appendChild(item);
+            });
+        }
+    </script>
+</body>
+<script>
+    (function () {
+        const letters = ['A', 'B', 'C', 'D'];
+
+        // إضافة تنسيق الفيدباك الفوري بدون الحاجة لتعديل CSS القديم
+        const style = document.createElement('style');
+        style.textContent = `
+        .option-btn.instant-correct {
+            border-color: var(--success, #16a34a) !important;
+            background: var(--success-bg, #dcfce7) !important;
+            color: #14532d !important;
+            font-weight: 600 !important;
+        }
+        .option-btn.instant-wrong {
+            border-color: var(--danger, #dc2626) !important;
+            background: var(--danger-bg, #fee2e2) !important;
+            color: #7f1d1d !important;
+            font-weight: 600 !important;
+        }
+        .instant-feedback-box {
+            margin-top: -12px;
+            margin-bottom: 22px;
+            padding: 14px 16px;
+            border-radius: 12px;
+            border: 1px solid #cbd5e1;
+            background: #f8fafc;
+        }
+        .instant-feedback-box.is-correct {
+            border-color: #86efac;
+            background: #dcfce7;
+            color: #14532d;
+        }
+        .instant-feedback-box.is-wrong {
+            border-color: #fca5a5;
+            background: #fee2e2;
+            color: #7f1d1d;
+        }
+        .instant-feedback-title {
+            font-weight: 700;
+            margin-bottom: 6px;
+            font-size: 1rem;
+        }
+    `;
+        document.head.appendChild(style);
+
+        function applyInstantFeedback() {
+            if (typeof quizQuestions === 'undefined' || typeof userAnswers === 'undefined') return;
+            const q = quizQuestions[currentIndex];
+            if (!q) return;
+
+            const userAns = userAnswers[q.id];
+            const optionsList = document.getElementById('optionsList');
+            if (!optionsList) return;
+
+            const oldBox = document.getElementById('instantFeedbackBox');
+            if (oldBox) oldBox.remove();
+
+            const buttons = optionsList.querySelectorAll('.option-btn');
+            buttons.forEach((btn, idx) => {
+                btn.classList.remove('instant-correct', 'instant-wrong');
+                btn.disabled = false;
+            });
+
+            if (userAns === undefined) return;
+
+            const isAr = typeof currentLang !== 'undefined' && currentLang === 'ar';
+            const opts = isAr ? q.options_ar : q.options_en;
+            const isCorrect = userAns === q.answer;
+
+            buttons.forEach((btn, idx) => {
+                btn.disabled = true;
+                if (idx === q.answer) {
+                    btn.classList.add('instant-correct');
+                } else if (idx === userAns && !isCorrect) {
+                    btn.classList.add('instant-wrong');
+                }
+            });
+
+            const box = document.createElement('div');
+            box.id = 'instantFeedbackBox';
+            box.className = `instant-feedback-box ${isCorrect ? 'is-correct' : 'is-wrong'}`;
+
+            const title = document.createElement('div');
+            title.className = 'instant-feedback-title';
+            title.textContent = isCorrect
+                ? (isAr ? '✓ إجابة صحيحة!' : '✓ Correct answer!')
+                : (isAr
+                    ? `✗ إجابة خاطئة! الإجابة الصحيحة هي: ${letters[q.answer]}. ${opts[q.answer]}`
+                    : `✗ Incorrect! The right answer is: ${letters[q.answer]}. ${opts[q.answer]}`);
+
+            const exp = document.createElement('div');
+            exp.className = 'explanation-box';
+            exp.innerHTML = `<strong>التفسير:</strong> ${q.explanation}`;
+
+            box.appendChild(title);
+            box.appendChild(exp);
+            optionsList.insertAdjacentElement('afterend', box);
+        }
+
+        // تغليف renderQuestion لتشغيل الفيدباك تلقائياً بعد كل رسم للسؤال
+        if (typeof renderQuestion === 'function') {
+            const originalRenderQuestion = renderQuestion;
+            window.renderQuestion = function () {
+                originalRenderQuestion.apply(this, arguments);
+                applyInstantFeedback();
+            };
+        }
+
+        // منع تغيير الإجابة بعد ظهور النتيجة في نفس السؤال
+        if (typeof selectOption === 'function') {
+            const originalSelectOption = selectOption;
+            window.selectOption = function (questionId, optionIndex) {
+                if (userAnswers[questionId] !== undefined) return;
+                originalSelectOption.apply(this, arguments);
+            };
+        }
+    })();
+</script>
+
+</html>
