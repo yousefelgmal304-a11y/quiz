@@ -4087,5 +4087,390 @@
         document.head.appendChild(style);
     })();
 </script>
+<script>
+    (function () {
+        if (typeof questionsData === 'undefined') return;
+
+        // 1) إزالة أي شريط/زر قديم للاختبار الثاني
+        document.getElementById('bottomExamBar')?.remove();
+        document.getElementById('toggleExam2Btn')?.remove();
+        document.getElementById('homeExamSwitcher')?.remove();
+
+        // 2) التقاط نسخة الاختبار الأول والثاني بأمان
+        const exam1Data = questionsData.slice();
+
+        function captureExam2Data() {
+            if (typeof window.exam2Questions !== 'undefined' && Array.isArray(window.exam2Questions) && window.exam2Questions.length) {
+                return window.exam2Questions.slice();
+            }
+            try {
+                const scripts = Array.from(document.querySelectorAll('script'));
+                for (const s of scripts) {
+                    const txt = s.textContent || '';
+                    const match = txt.match(/const\s+exam2Questions\s*=\s*(\[[\s\S]*?\]);/);
+                    if (match && match[1]) {
+                        const arr = (new Function('return ' + match[1]))();
+                        if (Array.isArray(arr) && arr.length) return arr;
+                    }
+                }
+            } catch (_) { }
+            return [];
+        }
+
+        const exam2Data = captureExam2Data();
+
+        // 3) أسئلة الاختبار الثالث (45 سؤال) بنفس الصيغة
+        const exam3Data = [
+            { id: 301, section: "Exam 3 - AAS", ref: "Page 1: Q1", q_en: "Spectral interference in AAS is caused by:", q_ar: "يحدث التداخل الطيفي في AAS بسبب:", options_en: ["Formation of stable compounds in flame", "Flame scattering of light", "Overlapping absorption lines of other species", "Ion formation in the flame"], options_ar: ["تكوين مركبات مستقرة في اللهب", "تشتت الضوء في اللهب", "تداخل خطوط الامتصاص لأنواع أخرى", "تكوين الأيونات في اللهب"], answer: 2, explanation: "التداخل الطيفي ينتج عن تداخل خطوط الامتصاص لعناصر أو أنواع أخرى مع خط العنصر المقاس." },
+            { id: 302, section: "Exam 3 - AAS", ref: "Page 1: Q2", q_en: "A major spectral interference in AAS occurs due to:", q_ar: "يحدث تداخل طيفي رئيسي في AAS نتيجة:", options_en: ["Magnetic fields", "Absorption or scattering by other species in the flame", "Vibration-rotation bands", "Plasma resonance"], options_ar: ["المجالات المغناطيسية", "الامتصاص أو التشتت بواسطة أنواع أخرى في اللهب", "حزم الاهتزاز-الدوران", "رنين البلازما"], answer: 1, explanation: "امتصاص الجزيئات أو تشتت الضوء بواسطة الجسيمات الموجودة في اللهب يسبب تداخلاً طيفياً واضحاً." },
+            { id: 303, section: "Exam 3 - AAS", ref: "Page 1: Q3", q_en: "Electrodeless discharge lamps are not:", q_ar: "لمبات التفريغ عديمة الأقطاب (EDL) ليست:", options_en: ["Designed to be physically interchangeable with HCL", "More intense source than an HCL", "Preferred for certain volatile elements, like more volatile elements", "Less sensitive than HCL"], options_ar: ["مصممة لتكون قابلة للاستبدال فيزيائياً مباشرة مع HCL", "أعلى شدة من HCL", "مفضلة لبعض العناصر المتطايرة", "أقل حساسية من HCL"], answer: 0, explanation: "لمبات EDL لا تُستبدل فيزيائياً مباشرة مكان HCL لأنها تحتاج دائرة تشغيل RF/Microwave خاصة." },
+            { id: 304, section: "Exam 3 - AAS", ref: "Page 1: Q4", q_en: "A disadvantage of an Electrodeless Discharge Lamp (EDL) is:", q_ar: "من عيوب لمبة التفريغ عديمة الأقطاب (EDL):", options_en: ["Low intensity", "Narrow emission lines", "Requires RF/Microwave power supply and warm-up time", "Produces many spectral interferences"], options_ar: ["شدة منخفضة", "خطوط انبعاث ضيقة", "تتطلب مصدر قدرة RF/Microwave ووقت تسخين", "تنتج تداخلات طيفية كثيرة"], answer: 2, explanation: "تحتاج EDL إلى مصدر طاقة ترددي/ميكروويف وزمن إحماء لاستقرار الإشارة." },
+            { id: 305, section: "Exam 3 - GFAAS", ref: "Page 1: Q5", q_en: "To limit the contamination, matrix effects and poor reproducibility associated with atomization in GFAAS, you have to:", q_ar: "لتقليل التلوث وتأثيرات المصفوفة وضعف التكرارية في GFAAS يجب:", options_en: ["Change the furnace tube each time", "Reduce the internal porosity of the tube", "Cool the furnace during heating", "Never increase the furnace temperature"], options_ar: ["تغيير أنبوب الفرن في كل مرة", "تقليل المسامية الداخلية للأنبوب", "تبريد الفرن أثناء التسخين", "عدم رفع حرارة الفرن أبداً"], answer: 1, explanation: "تقليل المسامية الداخلية لأنبوب الجرافيت (مثل الأنابيب المغلفة بالبايروكربون) يحد من نفاذ العينة وتأثيرات المصفوفة." },
+            { id: 306, section: "Exam 3 - GFAAS", ref: "Page 1: Q6", q_en: "Which is NOT a step in Graphite Furnace AAS heating cycle?", q_ar: "أي مما يلي ليس خطوة في دورة تسخين فرن الجرافيت (GFAAS)؟", options_en: ["Drying", "Ashing", "Atomization", "Crystallization"], options_ar: ["التجفيف", "الترميد", "التذرية", "التبلور"], answer: 3, explanation: "مراحل برنامج الفرن الأساسية هي التجفيف والترميد والتذرية (والتنظيف)، وليس التبلور." },
+            { id: 307, section: "Exam 3 - AAS", ref: "Page 1: Q7", q_en: "Chemical interference in AAS is mainly caused by:", q_ar: "ينتج التداخل الكيميائي في AAS أساساً عن:", options_en: ["Formation of stable refractory compounds", "Scattering of radiation", "Doppler broadening", "Source flicker noise"], options_ar: ["تكوين مركبات حرارية مستقرة صعبة التفكك", "تشتت الإشعاع", "اتساع دوبلر", "ضوضاء وميض المصدر"], answer: 0, explanation: "تكوين مركبات حرارية مستقرة (Refractory) يقلل عدد الذرات الحرة المتاحة للامتصاص." },
+            { id: 308, section: "Exam 3 - GFAAS", ref: "Page 1: Q8", q_en: "A graphite furnace in AAS provides:", q_ar: "يوفر فرن الجرافيت في AAS:", options_en: ["Lower sensitivity than flame AAS", "Higher atom residence time and better sensitivity", "Poor temperature control", "Only qualitative analysis"], options_ar: ["حساسية أقل من اللهب", "زمن بقاء أطول للذرات وحساسية أفضل", "تحكم ضعيف في الحرارة", "تحليلاً وصفياً فقط"], answer: 1, explanation: "بقاء الذرات لفترة أطول داخل الأنبوب مع تذرية شبه كاملة يمنح حساسية أعلى بكثير من FAAS." },
+            { id: 309, section: "Exam 3 - AAS", ref: "Page 1: Q9", q_en: "Sputtering is a process of conversion of:", q_ar: "الـ Sputtering هو عملية تحويل:", options_en: ["Coated element into gaseous atoms", "Re-deposition of the gaseous atoms on cathode", "Coated element into gaseous ions", "Gaseous atoms into gaseous excited state"], options_ar: ["العنصر المطلي إلى ذرات غازية", "إعادة ترسيب الذرات على الكاثود", "العنصر المطلي إلى أيونات غازية", "الذرات الغازية إلى حالة مثارة"], answer: 0, explanation: "في HCL يؤدي قصف الأيونات للكاثود إلى انتزاع ذرات العنصر وتحويلها إلى ذرات غازية." },
+            { id: 310, section: "Exam 3 - AAS", ref: "Page 1: Q10", q_en: "How can the intensity of radiation be increased in Hollow Cathode Lamp?", q_ar: "كيف يمكن زيادة شدة الإشعاع في لمبة الكاثود المجوف؟", options_en: ["Addition of non-conductive protective shield of mica", "Addition of nitrogen to neon or argon in the lamp", "Increasing the pressure of the filling gas", "Changing the metal of the anode"], options_ar: ["إضافة درع واقٍ من الميكا", "إضافة النيتروجين إلى النيون أو الأرجون داخل اللمبة", "زيادة ضغط غاز التعبئة", "تغيير معدن الأنود"], answer: 1, explanation: "إضافة النيتروجين إلى غاز التعبئة (Ne أو Ar) في التصميم المشار إليه ترفع شدة الانبعاث." },
+
+            { id: 311, section: "Exam 3 - Hydride & CV", ref: "Page 2: Q11", q_en: "The reducing agent commonly used in hydride generation is:", q_ar: "العامل المختزل الشائع في توليد الهيدريد هو:", options_en: ["Sodium borohydride (NaBH₄)", "Hydrogen peroxide", "Ammonium hydroxide", "Zinc dust"], options_ar: ["بوروهيدريد الصوديوم (NaBH₄)", "فوق أكسيد الهيدروجين", "هيدروكسيد الأمونيوم", "مسحوق الزنك"], answer: 0, explanation: "يُستخدم NaBH₄ في وسط حمضي لتحويل عناصر مثل As وSe وSb إلى هيدريدات غازية متطايرة." },
+            { id: 312, section: "Exam 3 - Hydride & CV", ref: "Page 2: Q12", q_en: "The basic principle of hydride generation is:", q_ar: "المبدأ الأساسي لتوليد الهيدريد هو:", options_en: ["Atomization by electric arc", "Conversion of analyte to volatile hydrides", "Chemical ionization", "Direct nebulization"], options_ar: ["التذرية بالقوس الكهربائي", "تحويل المحلل إلى هيدريدات متطايرة", "التأين الكيميائي", "التبخير المباشر"], answer: 1, explanation: "تعتمد الطريقة على فصل العنصر كـ hydride متطاير ثم تفكيكه حرارياً إلى ذرات." },
+            { id: 313, section: "Exam 3 - Hydride & CV", ref: "Page 2: Q13", q_en: "Cold vapor AAS works by converting mercury to:", q_ar: "تعمل AAS بالبخار البارد عبر تحويل الزئبق إلى:", options_en: ["HgO solid", "Hg²⁺ ions", "Elemental Hg⁰ vapor", "Methyl mercury"], options_ar: ["أكسيد الزئبق الصلب HgO", "أيونات Hg²⁺", "بخار الزئبق الذري الحر Hg⁰", "ميثيل الزئبق"], answer: 2, explanation: "يُختزل الزئبق إلى Hg⁰ ذري متطاير يُنقل إلى خلية القياس دون حرارة عالية." },
+            { id: 314, section: "Exam 3 - Hydride & CV", ref: "Page 2: Q14", q_en: "Why does mercury not require heating for vapor generation?", q_ar: "لماذا لا يحتاج الزئبق إلى تسخين لتوليد البخار؟", options_en: ["It is paramagnetic", "It has a high boiling point", "It has a low vapor pressure even at ambient conditions", "It forms strong ionic bonds"], options_ar: ["لأنه بارامغناطيسي", "لأن درجة غليانه مرتفعة", "لوجود ضغط بخاري كافٍ حتى في الظروف المحيطة", "لأنه يكون روابط أيونية قوية"], answer: 2, explanation: "الزئبق يمتلك ضغطاً بخارياً ملحوظاً مقارنة بباقي الفلزات في الظروف العادية." },
+            { id: 315, section: "Exam 3 - Hydride & CV", ref: "Page 2: Q15", q_en: "Which gas is commonly used to carry mercury vapor into the absorption cell?", q_ar: "أي غاز يُستخدم عادةً لنقل بخار الزئبق إلى خلية الامتصاص؟", options_en: ["Oxygen", "Nitrogen or Argon", "Helium only", "Carbon monoxide"], options_ar: ["الأكسجين", "النيتروجين أو الأرجون", "الهيليوم فقط", "أول أكسيد الكربون"], answer: 1, explanation: "يُستخدم غاز خامل مثل النيتروجين أو الأرجون كغاز حامل لتجنب الأكسدة والتداخل." },
+            { id: 316, section: "Exam 3 - AES / ICP", ref: "Page 2: Q16", q_en: "In ICP-AES, argon is used because it:", q_ar: "يُستخدم الأرجون في ICP-AES لأنه:", options_en: ["Is cheap and reactive", "Has a high ionization potential", "Burns at low temperature", "Enhances chemical interferences"], options_ar: ["رخيص ومتفاعل", "ذو جهد تأين مرتفع يحافظ على البلازما", "يحترق بحرارة منخفضة", "يزيد التداخلات الكيميائية"], answer: 1, explanation: "الأرجون خامل كيميائياً ويمتلك جهد تأين مرتفعاً يساعد على استقرار البلازما وتقليل المركبات المتداخلة." },
+            { id: 317, section: "Exam 3 - AES / ICP", ref: "Page 2: Q17", q_en: "Which is NOT an excitation source for AES?", q_ar: "أي مما يلي ليس مصدر إثارة في AES؟", options_en: ["Arc", "Plasma", "Flame", "Hollow cathode lamp"], options_ar: ["القوس الكهربائي", "البلازما", "اللهب", "لمبة الكاثود المجوف"], answer: 3, explanation: "لمبة HCL مصدر ضوئي لـ AAS وليست مصدر إثارة حرارية/بلازمية لـ AES." },
+            { id: 318, section: "Exam 3 - AES / ICP", ref: "Page 2: Q18", q_en: "For samples with high dissolved solids (e.g., seawater), which ICP viewing mode is preferred?", q_ar: "للعينات ذات المواد الذائبة العالية (مثل ماء البحر)، يُفضل وضع الرؤية:", options_en: ["Axial", "Radial", "Dual-view", "Back-view"], options_ar: ["المحوري Axial", "القطري Radial", "مزدوج الرؤية Dual-view", "الخلفي"], answer: 2, explanation: "الوضع المزدوج يجمع بين حساسية المحوري وتحمل القطري للأملاح العالية." },
+            { id: 319, section: "Exam 3 - AES / ICP", ref: "Page 2: Q19", q_en: "LIPS/LIBS creates plasma by:", q_ar: "تولّد LIPS/LIBS البلازما عن طريق:", options_en: ["Applying microwaves to a gas stream", "RF induction around a torch", "Focusing a high-power laser on the sample", "Electrical discharge"], options_ar: ["تطبيق الميكروويف على تيار غازي", "الحث الترددي RF حول الشعلة", "تركيز ليزر عالي القدرة على العينة", "تفريغ كهربائي"], answer: 2, explanation: "في LIBS يبخّر الليزر عالي الطاقة العينة مباشرة ويكوّن بلازما لحظية." },
+            { id: 320, section: "Exam 3 - AES / ICP", ref: "Page 2: Q20", q_en: "ICP is considered more stable than MIPS because:", q_ar: "تُعد ICP أكثر استقراراً من MIPS لأن:", options_en: ["It uses a laser to ionize atoms", "The plasma operates at higher pressure", "RF field produces a very robust, uniform plasma", "It uses nitrogen as plasma gas"], options_ar: ["تستخدم ليزراً للتأين", "تعمل بضغط أعلى", "مجال RF ينتج بلازما قوية ومتجانسة", "تستخدم النيتروجين كغاز بلازما"], answer: 2, explanation: "البلازما الحثية RF أكثر تحملاً للأملاح والعينات مقارنة ببلازما الميكروويف." },
+            { id: 321, section: "Exam 3 - AES / ICP", ref: "Page 2: Q21", q_en: "MIPS plasma is generated using which energy source?", q_ar: "تتولد بلازما MIPS باستخدام مصدر طاقة:", options_en: ["Laser pulse", "Radio-frequency field", "Microwave radiation", "Electric arc"], options_ar: ["نبضة ليزر", "مجال ترددي RF", "إشعاع الميكروويف", "قوس كهربائي"], answer: 2, explanation: "MIPS تعني Microwave-Induced Plasma وتعتمد على طاقة الميكروويف." },
+            { id: 322, section: "Exam 3 - AES / ICP", ref: "Page 2: Q22", q_en: "The temperature of argon ICP plasma is approximately:", q_ar: "درجة حرارة بلازما الأرجون في ICP تقريباً:", options_en: ["500 K", "1,500 K", "6,000–10,000 K", "20,000 K"], options_ar: ["500 K", "1,500 K", "6,000–10,000 K", "20,000 K"], answer: 2, explanation: "تتراوح حرارة بلازما الأرجون في ICP عادةً بين 6,000 و10,000 كلفن." },
+            { id: 323, section: "Exam 3 - AES / ICP", ref: "Page 2: Q23", q_en: "The purpose of tangential Air in ICP torch is to:", q_ar: "الغرض من التدفق المماسي في شعلة ICP هو:", options_en: ["Carrier gas", "Ionizing gas", "Heating source", "To isolate the outer tube and the formed ions"], options_ar: ["غاز حامل", "غاز تأيين", "مصدر تسخين", "عزل الأنبوب الخارجي وحماية الجدار من الحرارة"], answer: 3, explanation: "التدفق المماسي يبرد الجدار الخارجي للشعلة ويعزل البلازما عن الكوارتز." },
+
+            { id: 324, section: "Exam 3 - AFS", ref: "Page 3: Q24", q_en: "Which lamp is used in AFS?", q_ar: "أي مصدر يُذكر هنا لـ AFS؟", options_en: ["Hollow cathode lamp", "Tungsten lamp", "Xenon lamp", "LED"], options_ar: ["لمبة الكاثود المجوف", "لمبة تنجستن", "لمبة زينون", "LED"], answer: 3, explanation: "الإجابة المعتمدة في هذا الاختبار هي LED." },
+            { id: 325, section: "Exam 3 - AFS", ref: "Page 3: Q25", q_en: "Fluorescence intensity depends on:", q_ar: "تعتمد شدة الفلورة على:", options_en: ["Excitation wavelength", "Detector type", "Lamp current", "None"], options_ar: ["الطول الموجي للإثارة", "نوع الكاشف", "تيار اللمبة", "لا شيء مما سبق"], answer: 0, explanation: "الإثارة بالطول الموجي المناسب تحدد كفاءة انتقال الذرات إلى الحالة المثارة." },
+            { id: 326, section: "Exam 3 - AFS", ref: "Page 3: Q26", q_en: "Resonance fluorescence occurs:", q_ar: "تحدث الفلورة الرنينية:", options_en: ["When the excited states emit a spectral line with the same wavelength", "When conventional (non-laser) light sources are employed", "The scattered radiation has the same wavelength as that of fluorescence emission"], options_ar: ["عندما تبعث الحالات المثارة خطاً بنفس الطول الموجي الممتص", "عند استخدام مصادر غير ليزرية", "عندما يساوي التشتت طول الفلورة فقط"], answer: 0, explanation: "الفلورة الرنينية تعني انبعاث فوتون بنفس طول موجة الامتصاص." },
+            { id: 327, section: "Exam 3 - AFS", ref: "Page 3: Q27", q_en: "The best radiation source for AFS is:", q_ar: "أفضل مصدر إشعاع لـ AFS هو:", options_en: ["HCL", "EDL", "Tunable laser", "Xenon lamp"], options_ar: ["HCL", "EDL", "ليزر قابل للضبط (Tunable laser)", "لمبة زينون"], answer: 2, explanation: "الليزر القابل للضبط يجمع بين الشدة العالية جداً والدقة الطيفية." },
+            { id: 328, section: "Exam 3 - AFS", ref: "Page 3: Q28", q_en: "Quenching in AFS refers to:", q_ar: "يشير الإخماد (Quenching) في AFS إلى:", options_en: ["Increase in fluorescence signal", "Decrease in fluorescence due to collisions", "Production of flame noise", "Increase in background radiation"], options_ar: ["زيادة إشارة الفلورة", "انخفاض الفلورة بسبب التصادمات", "توليد ضوضاء اللهب", "زيادة إشعاع الخلفية"], answer: 1, explanation: "التصادمات غير الإشعاعية تبدد طاقة الإثارة فتقل شدة الفلورة." },
+            { id: 329, section: "Exam 3 - AFS", ref: "Page 3: Q29", q_en: "AFS is less widely used than AAS because:", q_ar: "تُستخدم AFS أقل من AAS لأن:", options_en: ["Instruments are too cheap", "Only a few elements fluoresce efficiently", "It requires high flame temperature", "It cannot quantify metals"], options_ar: ["الأجهزة رخيصة جداً", "عدداً محدوداً من العناصر يفلور بكفاءة", "تحتاج حرارة لهب عالية جداً", "لا تقيس الفلزات"], answer: 1, explanation: "كفاءة الفلورة الذرية العالية تقتصر على عناصر محددة مقارنة بالامتصاص." },
+            { id: 330, section: "Exam 3 - AFS", ref: "Page 3: Q30", q_en: "The role of the pulsed laser in AFS is to:", q_ar: "دور الليزر النبضي في AFS هو:", options_en: ["Stabilize the flame temperature", "Convert fluorescence into an AC signal", "Ionize the sample", "Regulate flow rates"], options_ar: ["تثبيت حرارة اللهب", "تحويل الفلورة إلى إشارة مترددة AC", "تأيين العينة", "ضبط معدلات التدفق"], answer: 1, explanation: "النبض الدوري يساعد على تمييز الإشارة ومعالجتها كإشارة مترددة." },
+
+            { id: 331, section: "Exam 3 - IR & FTIR", ref: "Page 3: Q31", q_en: "Which bonds are IR active?", q_ar: "أي الروابط تكون نشطة في الأشعة تحت الحمراء (IR)؟", options_en: ["Bonds with dipole moment change", "All bonds", "Metallic bonds", "Ionic bonds"], options_ar: ["الروابط المصحوبة بتغير في عزم ثنائي القطب", "جميع الروابط", "الروابط الفلزية", "الروابط الأيونية"], answer: 0, explanation: "شرط نشاط IR هو تغير عزم ثنائي القطب أثناء الاهتزاز." },
+            { id: 332, section: "Exam 3 - IR & FTIR", ref: "Page 3: Q32", q_en: "The main difference between IR and FTIR is:", q_ar: "الفرق الرئيسي بين IR التقليدي وFTIR هو:", options_en: ["IR uses monochromatic light, FTIR uses polychromatic light", "IR uses detectors, FTIR does not", "IR uses lasers, FTIR uses lamps", "IR is qualitative, FTIR is quantitative"], options_ar: ["IR يستخدم ضوءاً أحادياً وFTIR يستخدم ضوءاً متعدد الأطوال", "IR يملك كاشفاً وFTIR لا", "IR يستخدم ليزر وFTIR مصابيح", "IR وصفي وFTIR كمي"], answer: 0, explanation: "FTIR يمرر حزمة متعددة الأطوال الموجية عبر مقياس التداخل ويعالجها بتحويل فورييه." },
+            { id: 333, section: "Exam 3 - IR & FTIR", ref: "Page 3: Q33", q_en: "Which molecule has only 1 IR-active vibrational mode due to symmetry?", q_ar: "أي جزيء له نمط اهتزازي واحد فقط نشط في IR؟", options_en: ["CO₂", "N₂O", "H₂O", "HF"], options_ar: ["CO₂", "N₂O", "H₂O", "HF"], answer: 3, explanation: "جزيء HF ثنائي الذرة خطي وله نمط مط واحد فقط." },
+            { id: 334, section: "Exam 3 - IR & FTIR", ref: "Page 3: Q34", q_en: "How many vibrational modes does CO₂ (linear, N = 3) have?", q_ar: "كم عدد الأنماط الاهتزازية لجزيء CO₂ (خطي، N = 3)؟", options_en: ["4", "3", "1", "2"], options_ar: ["4", "3", "1", "2"], answer: 0, explanation: "للجزيء الخطي: 3N − 5 = 3(3) − 5 = 4." },
+            { id: 335, section: "Exam 3 - IR & FTIR", ref: "Page 3: Q35", q_en: "A molecule with 6 atoms (nonlinear) has how many vibrational DOF?", q_ar: "جزيء غير خطي من 6 ذرات يمتلك كم درجة حرية اهتزازية؟", options_en: ["6", "9", "12", "22"], options_ar: ["6", "9", "12", "22"], answer: 2, explanation: "للجزيء غير الخطي: 3N − 6 = 3(6) − 6 = 12." },
+            { id: 336, section: "Exam 3 - IR & FTIR", ref: "Page 4: Q36", q_en: "FTIR records:", q_ar: "يسجل جهاز FTIR:", options_en: ["One wavelength at a time", "All wavelengths simultaneously", "Only fingerprint region", "Only functional group region"], options_ar: ["طولاً موجياً واحداً في كل مرة", "جميع الأطوال الموجية في آنٍ واحد", "منطقة البصمة فقط", "منطقة المجموعات الوظيفية فقط"], answer: 1, explanation: "ميزة Fellgett في FTIR تتيح تسجيل جميع الأطوال الموجية معاً." },
+            { id: 337, section: "Exam 3 - IR & FTIR", ref: "Page 4: Q37", q_en: "Which bond will have the highest IR stretching frequency?", q_ar: "أي رابطة تمتلك أعلى تردد مط في IR؟", options_en: ["C–C", "C=C", "C≡C", "C–H"], options_ar: ["C–C", "C=C", "C≡C", "C–H"], answer: 3, explanation: "صغر الكتلة المختزلة للهيدروجين يجعل تردد مط C–H الأعلى بين الخيارات." },
+            { id: 338, section: "Exam 3 - IR & FTIR", ref: "Page 4: Q38", q_en: "Which is the correct increasing order that reflects the trend in stretching frequency for the following?", q_ar: "أي ترتيب يعكس اتجاه تردد المط للروابط التالية؟", options_en: ["N–H > C–H > O–H", "O–H > N–H > C–H", "C–H > N–H > O–H", "N–H > O–H > C–H"], options_ar: ["N–H > C–H > O–H", "O–H > N–H > C–H", "C–H > N–H > O–H", "N–H > O–H > C–H"], answer: 1, explanation: "الإجابة المعتمدة في الاختبار هي O–H > N–H > C–H." },
+            { id: 339, section: "Exam 3 - IR & FTIR", ref: "Page 4: Q39", q_en: "The Golay cell IR detector works by measuring:", q_ar: "يعمل كاشف Golay في IR بقياس:", options_en: ["Changes in temperature of a pyroelectric crystal", "Pressure changes in a gas cell", "Electron excitation in a semiconductor", "Light-emission from a phosphor"], options_ar: ["تغير حرارة بلورة كهروحرارية", "تغيرات الضغط في خلية غازية", "إثارة إلكترونية في شبه موصل", "انبعاث ضوئي من فوسفور"], answer: 1, explanation: "كاشف Golay يعتمد على تمدد غاز محصور وتغير ضغطه عند امتصاص الأشعة." },
+            { id: 340, section: "Exam 3 - IR & FTIR", ref: "Page 4: Q40", q_en: "What is the number of vibrational degrees of freedom in C₆H₅CH₃?", q_ar: "ما عدد درجات الحرية الاهتزازية في التولوين C₆H₅CH₃؟", options_en: ["39", "15", "18", "40"], options_ar: ["39", "15", "18", "40"], answer: 0, explanation: "عدد الذرات N = 15 (غير خطي)، إذن 3(15) − 6 = 39." },
+
+            { id: 341, section: "Exam 3 - Bonus Numerical", ref: "Bonus Q41", q_en: "A sample shows an absorbance of 0.40. If the calibration curve is a straight line passing through origin and the slope is 0.20, the concentration is:", q_ar: "عينة امتصاصيتها 0.40، ومنحنى المعايرة يمر بالأصل بميل 0.20. ما التركيز؟", options_en: ["0.10", "0.20", "2.00", "0.80"], options_ar: ["0.10", "0.20", "2.00", "0.80"], answer: 2, explanation: "C = A / slope = 0.40 / 0.20 = 2.00." },
+            { id: 342, section: "Exam 3 - Bonus Numerical", ref: "Bonus Q42", q_en: "A sample shows absorbance = 0.602. If the method follows Beer's law and the path length is doubled, the expected absorbance:", q_ar: "عينة امتصاصيتها 0.602، وإذا تضاعف طول المسار الضوئي فما الامتصاصية المتوقعة؟", options_en: ["0.602", "1.204", "0.301", "0.150"], options_ar: ["0.602", "1.204", "0.301", "0.150"], answer: 1, explanation: "حسب قانون بير، الامتصاصية تتناسب طردياً مع طول المسار: 0.602 × 2 = 1.204." },
+            { id: 343, section: "Exam 3 - Bonus Numerical", ref: "Bonus Q43", q_en: "A sample produces an emission intensity of 320 units. A 10 ppm standard gives 200 units. What is the sample concentration?", q_ar: "عينة تعطي شدة انبعاث 320، وقياسي 10 ppm يعطي 200. ما تركيز العينة؟", options_en: ["12 ppm", "16 ppm", "20 ppm", "32 ppm"], options_ar: ["12 ppm", "16 ppm", "20 ppm", "32 ppm"], answer: 1, explanation: "C = 10 × (320 / 200) = 16 ppm." },
+            { id: 344, section: "Exam 3 - Bonus Numerical", ref: "Bonus Q44", q_en: "A sample gives AAS absorbance 0.300. Blank = 0.050. Corrected absorbance?", q_ar: "عينة امتصاصيتها 0.300 والبلانك 0.050. ما الامتصاصية المصححة؟", options_en: ["0.050", "0.250", "0.300", "0.350"], options_ar: ["0.050", "0.250", "0.300", "0.350"], answer: 1, explanation: "A_corr = 0.300 − 0.050 = 0.250." },
+            { id: 345, section: "Exam 3 - Bonus Numerical", ref: "Bonus Q45", q_en: "A sample yields fluorescence intensity of 75 counts. A 2.0 ppm standard gives 50 counts. Find concentration.", q_ar: "عينة تعطي فلورة 75، وقياسي 2.0 ppm يعطي 50. أوجد التركيز.", options_en: ["2 ppm", "3 ppm", "4 ppm", "5 ppm"], options_ar: ["2 ppm", "3 ppm", "4 ppm", "5 ppm"], answer: 1, explanation: "C = 2.0 × (75 / 50) = 3 ppm." }
+        ];
+
+        // 4) إنشاء أزرار الاختبارات داخل الصفحة الرئيسية فقط
+        const startScreen = document.getElementById('startScreen');
+        const switcherBar = document.createElement('div');
+        switcherBar.id = 'homeExamSwitcher';
+        switcherBar.style.cssText = 'display:flex;flex-wrap:wrap;gap:10px;justify-content:center;margin-top:18px;padding-top:16px;border-top:1px solid #334155;';
+
+        let currentExam = 1;
+        const btnRefs = {};
+
+        [
+            { num: 1, label: 'الاختبار الأول' },
+            { num: 2, label: 'الاختبار الثاني' },
+            { num: 3, label: 'الاختبار الثالث' }
+        ].forEach(({ num, label }) => {
+            const b = document.createElement('button');
+            b.type = 'button';
+            b.textContent = label;
+            b.style.cssText = 'padding:10px 18px;border-radius:999px;border:1px solid #334155;font-weight:700;font-size:.92rem;cursor:pointer;transition:all .18s ease;';
+            b.addEventListener('click', () => switchExam(num));
+            switcherBar.appendChild(b);
+            btnRefs[num] = b;
+        });
+
+        if (startScreen) startScreen.appendChild(switcherBar);
+
+        function paintButtons() {
+            Object.keys(btnRefs).forEach((k) => {
+                const num = Number(k);
+                const b = btnRefs[num];
+                const active = num === currentExam;
+                b.style.background = active ? '#2563eb' : '#0f172a';
+                b.style.color = '#ffffff';
+                b.style.borderColor = active ? '#60a5fa' : '#334155';
+                b.style.boxShadow = active ? '0 6px 16px rgba(37,99,235,.35)' : 'none';
+            });
+        }
+
+        function updateStats(num) {
+            const boxes = document.querySelectorAll('.info-box');
+            const isAr = typeof currentLang !== 'undefined' && currentLang === 'ar';
+            const rows = num === 2
+                ? [
+                    ['47', isAr ? 'إجمالي الأسئلة' : 'Total Questions'],
+                    ['30', 'AAS / AES / AFS'],
+                    ['10', isAr ? 'الأشعة تحت الحمراء IR' : 'IR Spectroscopy'],
+                    ['7', isAr ? 'مسائل حسابية' : 'Numerical (AAS)']
+                ]
+                : num === 3
+                    ? [
+                        ['45', isAr ? 'إجمالي الأسئلة' : 'Total Questions'],
+                        ['23', 'AAS / GFAAS / ICP'],
+                        ['17', 'AFS / IR & FTIR'],
+                        ['5', isAr ? 'أسئلة إضافية' : 'Bonus Numerical']
+                    ]
+                    : [
+                        ['43', isAr ? 'إجمالي الأسئلة' : 'Total Questions'],
+                        ['22', isAr ? 'الميدتيرم (AAS)' : 'Mid Term (AAS)'],
+                        ['14', isAr ? 'الامتحان الثاني (AES)' : '2nd Exam (AES/ICP)'],
+                        ['7', isAr ? 'الامتحان الثالث (AFS)' : '3rd Exam (AFS)']
+                    ];
+
+            boxes.forEach((box, i) => {
+                if (!rows[i]) return;
+                const strong = box.querySelector('strong');
+                const span = box.querySelector('span');
+                if (strong) strong.textContent = rows[i][0];
+                if (span) span.textContent = rows[i][1];
+            });
+        }
+
+        function switchExam(num) {
+            currentExam = num;
+            const isAr = typeof currentLang !== 'undefined' && currentLang === 'ar';
+            const source = num === 1 ? exam1Data : (num === 2 ? exam2Data : exam3Data);
+
+            questionsData.length = 0;
+            source.forEach((q) => questionsData.push(q));
+
+            if (typeof quizQuestions !== 'undefined') quizQuestions = questionsData.slice();
+            if (typeof currentIndex !== 'undefined') currentIndex = 0;
+            if (typeof userAnswers !== 'undefined') userAnswers = {};
+
+            document.getElementById('quizScreen')?.classList.add('hidden');
+            document.getElementById('resultScreen')?.classList.add('hidden');
+            const rev = document.getElementById('reviewContainer');
+            if (rev) rev.style.display = 'none';
+            startScreen?.classList.remove('hidden');
+
+            const title = document.getElementById('headerTitle');
+            const sub = document.getElementById('headerSubtitle');
+            const heading = document.getElementById('startHeading');
+            const desc = document.getElementById('startDesc');
+
+            if (num === 1) {
+                if (title) title.textContent = isAr ? 'CHM 3101 - اختبار تفاعلي' : 'CHM 3101 - Interactive Quiz';
+                if (sub) sub.textContent = isAr ? 'الطرق الطيفية للتحليل (II)' : 'Spectrophotometric Methods of Analysis (II)';
+                if (heading) heading.textContent = isAr ? 'بنك أسئلة مقرر CHM 3101' : 'CHM 3101 Question Bank';
+                if (desc) desc.textContent = isAr ? 'الاختبار الأول (43 سؤالاً بالإجابات والتفسيرات)' : 'First Exam (43 Questions with Verified Answers & Explanations)';
+            } else if (num === 2) {
+                if (title) title.textContent = isAr ? 'CHM 3101 - الاختبار الثاني' : 'CHM 3101 - Second Exam';
+                if (sub) sub.textContent = isAr ? 'AAS و AES و AFS و IR + المسائل الحسابية' : 'AAS, AES, AFS, IR & Numerical Problems';
+                if (heading) heading.textContent = isAr ? 'بنك أسئلة الاختبار الثاني' : 'Second Exam Question Bank';
+                if (desc) desc.textContent = isAr ? '40 سؤالاً نظرياً + 7 مسائل حسابية' : '40 Theoretical MCQs + 7 Numerical MCQs';
+            } else {
+                if (title) title.textContent = isAr ? 'CHM 3101 - الاختبار الثالث' : 'CHM 3101 - Third Exam';
+                if (sub) sub.textContent = isAr ? 'AAS و GFAAS و ICP و AFS و IR + مسائل' : 'AAS, GFAAS, ICP, AFS, IR & Bonus';
+                if (heading) heading.textContent = isAr ? 'بنك أسئلة الاختبار الثالث' : 'Third Exam Question Bank';
+                if (desc) desc.textContent = isAr ? '45 سؤالاً (نظري + مسائل إضافية)' : '45 Questions (Theoretical + Bonus Numerical)';
+            }
+
+            updateStats(num);
+            paintButtons();
+            syncVisibility();
+        }
+
+        function syncVisibility() {
+            const quizScreen = document.getElementById('quizScreen');
+            const active = quizScreen && !quizScreen.classList.contains('hidden');
+            switcherBar.style.display = active ? 'none' : 'flex';
+        }
+
+        const quizScreen = document.getElementById('quizScreen');
+        if (quizScreen) {
+            new MutationObserver(syncVisibility).observe(quizScreen, { attributes: true, attributeFilter: ['class'] });
+        }
+        document.getElementById('startBtn')?.addEventListener('click', () => setTimeout(syncVisibility, 0));
+
+        // 5) دارك مود + تحسين وضوح التفسير
+        if (!document.getElementById('unifiedExamThemeStyle')) {
+            const st = document.createElement('style');
+            st.id = 'unifiedExamThemeStyle';
+            st.textContent = `
+      html[data-theme="dark"], html[data-theme="dark"] body {
+        background: #0b1120 !important;
+        color: #f1f5f9 !important;
+      }
+      html[data-theme="dark"] .container {
+        background: #111827 !important;
+        border-color: #1e293b !important;
+      }
+      html[data-theme="dark"] .info-box, html[data-theme="dark"] .review-item {
+        background: #0f172a !important;
+        border-color: #1e293b !important;
+      }
+      html[data-theme="dark"] .option-btn {
+        background: #0f172a !important;
+        border-color: #1e293b !important;
+        color: #e2e8f0 !important;
+      }
+      .explanation-box, .instant-feedback-box .explanation-box, .review-item .explanation-box {
+        background: #1e293b !important;
+        color: #f8fafc !important;
+        border: 1px solid #38bdf8 !important;
+        border-right: 4px solid #38bdf8 !important;
+        opacity: 1 !important;
+      }
+      .explanation-box strong, .explanation-box b { color: #7dd3fc !important; }
+    `;
+            document.head.appendChild(st);
+        }
+
+        if (!document.documentElement.getAttribute('data-theme')) {
+            document.documentElement.setAttribute('data-theme', 'dark');
+        }
+
+        paintButtons();
+        updateStats(1);
+        syncVisibility();
+    })();
+</script>
+<script>
+    (function () {
+        // 1) CSS قوي للدارك مود (أخضر صح / أحمر غلط / تمييز الصح دايماً بعد الإجابة)
+        const id = 'darkAnswerFeedbackFix';
+        document.getElementById(id)?.remove();
+
+        const style = document.createElement('style');
+        style.id = id;
+        style.textContent = `
+    html[data-theme="dark"] .option-btn.correct,
+    html[data-theme="dark"] .option-btn.is-correct,
+    html[data-theme="dark"] .option-btn.instant-correct,
+    html[data-theme="dark"] .option-btn[data-correct="true"],
+    html[data-theme="dark"] .review-opt.correct,
+    html[data-theme="dark"] .review-opt.correct-ans,
+    html[data-theme="dark"] .opt-correct,
+    html[data-theme="dark"] .correct-option,
+    body.dark .option-btn.correct,
+    body.dark .option-btn.instant-correct,
+    body.dark-mode .option-btn.correct,
+    body.dark-mode .option-btn.instant-correct {
+      background: rgba(34, 197, 94, 0.22) !important;
+      background-color: rgba(34, 197, 94, 0.22) !important;
+      border: 2px solid #22c55e !important;
+      color: #dcfce7 !important;
+      box-shadow: 0 0 0 2px rgba(34, 197, 94, 0.25), 0 8px 20px rgba(22, 163, 74, 0.2) !important;
+      opacity: 1 !important;
+    }
+
+    html[data-theme="dark"] .option-btn.correct .option-letter,
+    html[data-theme="dark"] .option-btn.instant-correct .option-letter,
+    html[data-theme="dark"] .option-btn[data-correct="true"] .option-letter {
+      background: #16a34a !important;
+      border-color: #4ade80 !important;
+      color: #ffffff !important;
+    }
+
+    html[data-theme="dark"] .option-btn.wrong,
+    html[data-theme="dark"] .option-btn.incorrect,
+    html[data-theme="dark"] .option-btn.is-wrong,
+    html[data-theme="dark"] .option-btn.instant-wrong,
+    html[data-theme="dark"] .review-opt.wrong,
+    html[data-theme="dark"] .review-opt.user-wrong,
+    html[data-theme="dark"] .opt-wrong,
+    html[data-theme="dark"] .wrong-option,
+    body.dark .option-btn.wrong,
+    body.dark .option-btn.instant-wrong,
+    body.dark-mode .option-btn.wrong,
+    body.dark-mode .option-btn.instant-wrong {
+      background: rgba(239, 68, 68, 0.22) !important;
+      background-color: rgba(239, 68, 68, 0.22) !important;
+      border: 2px solid #ef4444 !important;
+      color: #fee2e2 !important;
+      box-shadow: 0 0 0 2px rgba(239, 68, 68, 0.25), 0 8px 20px rgba(220, 38, 38, 0.2) !important;
+      opacity: 1 !important;
+    }
+
+    html[data-theme="dark"] .option-btn.wrong .option-letter,
+    html[data-theme="dark"] .option-btn.instant-wrong .option-letter {
+      background: #dc2626 !important;
+      border-color: #f87171 !important;
+      color: #ffffff !important;
+    }
+
+    html[data-theme="dark"] .option-btn.dimmed,
+    html[data-theme="dark"] .option-btn:disabled:not(.correct):not(.instant-correct):not(.wrong):not(.instant-wrong) {
+      opacity: 0.68 !important;
+    }
+  `;
+        document.head.appendChild(style);
+
+        // 2) تلوين الخيارات تلقائياً بعد اختيار الإجابة (حتى لو الكود الأصلي مبيحطش الكلاس في الدارك مود)
+        function getCorrectIndex(q) {
+            if (!q) return -1;
+            if (typeof q.answer === 'number') return q.answer;
+            if (typeof q.correct === 'number') return q.correct;
+            if (typeof q.correctAnswer === 'number') return q.correctAnswer;
+            if (typeof q.answer === 'string') {
+                const m = q.answer.trim().toUpperCase().match(/^[A-D]/);
+                if (m) return { A: 0, B: 1, C: 2, D: 3 }[m[0]];
+            }
+            return -1;
+        }
+
+        function applyFeedbackColors() {
+            if (typeof quizQuestions === 'undefined' || typeof userAnswers === 'undefined') return;
+            const btns = Array.from(document.querySelectorAll('#optionsContainer .option-btn, .options-container .option-btn, .option-btn'));
+            if (!btns.length) return;
+
+            const idx = (typeof currentIndex !== 'undefined') ? currentIndex : 0;
+            const q = quizQuestions[idx];
+            if (!q) return;
+
+            const qKey = q.id !== undefined ? q.id : idx;
+            const chosen = userAnswers[qKey] !== undefined ? userAnswers[qKey] : userAnswers[idx];
+            if (chosen === undefined || chosen === null) return;
+
+            const correctIdx = getCorrectIndex(q);
+
+            btns.forEach((btn, i) => {
+                const optIdx = btn.dataset.index !== undefined ? Number(btn.dataset.index) : i;
+                btn.classList.remove('correct', 'instant-correct', 'wrong', 'instant-wrong', 'dimmed');
+                btn.removeAttribute('data-correct');
+
+                if (optIdx === correctIdx) {
+                    btn.classList.add('correct', 'instant-correct');
+                    btn.setAttribute('data-correct', 'true');
+                } else if (optIdx === chosen && chosen !== correctIdx) {
+                    btn.classList.add('wrong', 'instant-wrong');
+                } else {
+                    btn.classList.add('dimmed');
+                }
+            });
+        }
+
+        // راقب أي تغيير يحصل في حاوية الأسئلة بعد الضغط على اختيار
+        const target = document.getElementById('quizScreen') || document.body;
+        const observer = new MutationObserver(() => {
+            requestAnimationFrame(applyFeedbackColors);
+        });
+        observer.observe(target, { childList: true, subtree: true, attributes: true });
+
+        document.addEventListener('click', (e) => {
+            if (e.target && e.target.closest('.option-btn')) {
+                setTimeout(applyFeedbackColors, 30);
+                setTimeout(applyFeedbackColors, 140);
+            }
+        });
+    })();
+</script>
 
 </html>
