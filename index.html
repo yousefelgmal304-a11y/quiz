@@ -1865,5 +1865,368 @@
         }
     })();
 </script>
+<!-- ===== CHM 3101 PRO EXAM OVERLAY (SAFE DROP-IN) ===== -->
+<style>
+    :root {
+        --bg-main: #0b1120;
+        --bg-card: #111827;
+        --bg-elevated: #1e293b;
+        --border-subtle: rgba(148, 163, 184, 0.18);
+        --text-main: #e2e8f0;
+        --text-muted: #94a3b8;
+        --accent-primary: #38bdf8;
+        --accent-secondary: #a78bfa;
+        --ok: #34d399;
+        --bad: #fb7185;
+        --flag: #fbbf24;
+    }
+
+    [data-quiz-theme="slate"] {
+        --bg-main: #11161d;
+        --bg-card: #19212c;
+        --bg-elevated: #243040;
+        --accent-primary: #60a5fa;
+        --accent-secondary: #c084fc;
+    }
+
+    [data-quiz-theme="light"] {
+        --bg-main: #f1f5f9;
+        --bg-card: #ffffff;
+        --bg-elevated: #f8fafc;
+        --border-subtle: rgba(15, 23, 42, 0.12);
+        --text-main: #0f172a;
+        --text-muted: #475569;
+        --accent-primary: #0284c7;
+        --accent-secondary: #7c3aed;
+        --ok: #059669;
+        --bad: #e11d48;
+        --flag: #d97706;
+    }
+
+    .exam-shell {
+        direction: ltr;
+        background: var(--bg-main);
+        color: var(--text-main);
+        min-height: 100vh;
+        padding: 16px;
+        font-family: system-ui, -apple-system, sans-serif;
+    }
+
+    .exam-topbar {
+        position: sticky;
+        top: 0;
+        z-index: 20;
+        display: flex;
+        flex-wrap: wrap;
+        gap: 10px;
+        align-items: center;
+        justify-content: space-between;
+        background: var(--bg-card);
+        border: 1px solid var(--border-subtle);
+        border-radius: 14px;
+        padding: 12px 16px;
+        margin-bottom: 16px;
+    }
+
+    .exam-card {
+        background: linear-gradient(180deg, var(--bg-card), var(--bg-elevated));
+        border: 1px solid var(--border-subtle);
+        border-radius: 18px;
+        padding: 20px;
+        box-shadow: 0 14px 32px rgba(0, 0, 0, 0.25);
+    }
+
+    .exam-btn {
+        border: 1px solid var(--border-subtle);
+        background: var(--bg-elevated);
+        color: var(--text-main);
+        border-radius: 10px;
+        padding: 8px 12px;
+        font-size: 0.9rem;
+        cursor: pointer;
+    }
+
+    .exam-btn--accent {
+        border-color: var(--accent-secondary);
+        color: var(--accent-secondary);
+    }
+
+    .exam-option {
+        width: 100%;
+        text-align: left;
+        background: var(--bg-card);
+        color: var(--text-main);
+        border: 1px solid var(--border-subtle);
+        border-radius: 12px;
+        padding: 12px 14px;
+        margin-bottom: 10px;
+        cursor: pointer;
+    }
+
+    .exam-option.is-correct {
+        border-color: var(--ok);
+    }
+
+    .exam-option.is-wrong {
+        border-color: var(--bad);
+    }
+
+    .ar-box {
+        direction: rtl;
+        text-align: right;
+        margin-top: 12px;
+        padding: 12px 14px;
+        border-radius: 12px;
+        border-right: 4px solid var(--accent-secondary);
+        background: var(--bg-card);
+        color: var(--text-main);
+    }
+
+    .feedback-panel {
+        margin-top: 16px;
+        padding: 14px;
+        border-radius: 14px;
+        border: 1px solid var(--border-subtle);
+        background: var(--bg-card);
+    }
+
+    .palette-grid {
+        display: grid;
+        grid-template-columns: repeat(auto-fill, minmax(38px, 1fr));
+        gap: 8px;
+        margin-top: 16px;
+    }
+
+    .palette-dot {
+        height: 36px;
+        border-radius: 9px;
+        border: 1px solid var(--border-subtle);
+        background: var(--bg-card);
+        color: var(--text-muted);
+        cursor: pointer;
+        font-weight: 600;
+    }
+
+    .palette-dot.is-current {
+        outline: 2px solid var(--accent-primary);
+        color: var(--text-main);
+    }
+
+    .palette-dot.is-ok {
+        border-color: var(--ok);
+        color: var(--ok);
+    }
+
+    .palette-dot.is-bad {
+        border-color: var(--bad);
+        color: var(--bad);
+    }
+
+    .palette-dot.is-flagged {
+        box-shadow: inset 0 -3px 0 var(--flag);
+    }
+</style>
+
+<script>
+    (() => {
+        const STORAGE_KEY = "chm3101_pro_state_v1";
+        const THEMES = ["dark", "slate", "light"];
+
+        const state = Object.assign(
+            {
+                theme: "dark",
+                index: 0,
+                answers: {},
+                flagged: {},
+                qTransOpen: {},
+                expTransOpen: {}
+            },
+            JSON.parse(localStorage.getItem(STORAGE_KEY) || "{}")
+        );
+
+        function saveState() {
+            localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+        }
+
+        function applyTheme(theme) {
+            state.theme = THEMES.includes(theme) ? theme : "dark";
+            document.documentElement.setAttribute("data-quiz-theme", state.theme);
+            saveState();
+        }
+
+        function normalizeQuestion(raw, idx) {
+            return {
+                id: idx,
+                topic: raw.topic || raw.category || "CHM 3101",
+                qEn: raw.q_en || raw.question_en || raw.question || "",
+                qAr: raw.q_ar || raw.question_ar || raw.translation_ar || "",
+                optionsEn: raw.options_en || raw.options || [],
+                correctIndex: typeof raw.answer === "number" ? raw.answer : (raw.correct ?? 0),
+                explainEn: raw.explain_en || raw.explanation_en || raw.explanation || "",
+                explainAr: raw.explain_ar || raw.explanation_ar || ""
+            };
+        }
+
+        function mountProExam(sourceQuestions, mountSelector = "#pro-exam-root") {
+            const questions = (sourceQuestions || []).map(normalizeQuestion);
+            if (!questions.length) return;
+
+            let root = document.querySelector(mountSelector);
+            if (!root) {
+                root = document.createElement("div");
+                root.id = mountSelector.replace(/^#/, "");
+                document.body.prepend(root);
+            }
+            root.className = "exam-shell";
+            applyTheme(state.theme);
+
+            function render() {
+                const q = questions[state.index];
+                if (!q) return;
+
+                const chosen = state.answers[state.index];
+                const answered = chosen !== undefined;
+                const isFlagged = !!state.flagged[state.index];
+                const qArOpen = !!state.qTransOpen[state.index];
+                const expArOpen = !!state.expTransOpen[state.index];
+
+                const score = Object.entries(state.answers).reduce((acc, [k, v]) => {
+                    return acc + (questions[Number(k)]?.correctIndex === v ? 1 : 0);
+                }, 0);
+
+                root.innerHTML = `
+        <div class="exam-topbar">
+          <div>
+            <strong>Q ${state.index + 1} / ${questions.length}</strong>
+            <span style="margin-left:10px;color:var(--accent-primary)">${q.topic}</span>
+            <span style="margin-left:10px;color:var(--text-muted)">Score: ${score}</span>
+          </div>
+          <div style="display:flex;gap:8px;flex-wrap:wrap">
+            <button class="exam-btn" data-act="flag">${isFlagged ? "Flagged ★" : "Flag ☆"}</button>
+            <button class="exam-btn" data-act="theme">Theme: ${state.theme}</button>
+            <button class="exam-btn" data-act="reset">Reset</button>
+          </div>
+        </div>
+
+        <div class="exam-card">
+          <div style="display:flex;justify-content:space-between;gap:12px;align-items:flex-start">
+            <h2 style="margin:0;font-size:1.1rem;line-height:1.55">${q.qEn}</h2>
+            ${q.qAr ? `<button class="exam-btn exam-btn--accent" data-act="toggle-q-ar">${qArOpen ? "Hide AR" : "Translate Q"}</button>` : ""}
+          </div>
+
+          ${qArOpen && q.qAr ? `<div class="ar-box">${q.qAr}</div>` : ""}
+
+          <div style="margin-top:16px">
+            ${q.optionsEn.map((opt, i) => {
+                    let cls = "exam-option";
+                    if (answered) {
+                        if (i === q.correctIndex) cls += " is-correct";
+                        else if (i === chosen) cls += " is-wrong";
+                    }
+                    return `<button class="${cls}" data-opt="${i}" ${answered ? "disabled" : ""}>
+                <strong>${String.fromCharCode(65 + i)}.</strong> ${opt}
+              </button>`;
+                }).join("")}
+          </div>
+
+          ${answered ? `
+            <div class="feedback-panel">
+              <div style="display:flex;justify-content:space-between;align-items:center;gap:8px">
+                <strong style="color:${chosen === q.correctIndex ? "var(--ok)" : "var(--bad)"}">
+                  ${chosen === q.correctIndex ? "Correct Answer" : `Incorrect — Correct: ${String.fromCharCode(65 + q.correctIndex)}`}
+                </strong>
+                ${q.explainAr ? `<button class="exam-btn exam-btn--accent" data-act="toggle-exp-ar">${expArOpen ? "إخفاء الشرح" : "الشرح بالعربي"}</button>` : ""}
+              </div>
+              ${q.explainEn ? `<p style="margin:10px 0 0;line-height:1.6">${q.explainEn}</p>` : ""}
+              ${expArOpen && q.explainAr ? `<div class="ar-box">${q.explainAr}</div>` : ""}
+            </div>
+          ` : ""}
+
+          <div style="display:flex;justify-content:space-between;margin-top:18px">
+            <button class="exam-btn" data-act="prev" ${state.index === 0 ? "disabled" : ""}>← Prev</button>
+            <button class="exam-btn" data-act="next" ${state.index === questions.length - 1 ? "disabled" : ""}>Next →</button>
+          </div>
+        </div>
+
+        <div class="palette-grid">
+          ${questions.map((_, i) => {
+                    const ans = state.answers[i];
+                    const cls = [
+                        "palette-dot",
+                        i === state.index ? "is-current" : "",
+                        ans === undefined ? "" : (ans === questions[i].correctIndex ? "is-ok" : "is-bad"),
+                        state.flagged[i] ? "is-flagged" : ""
+                    ].join(" ");
+                    return `<button class="${cls}" data-goto="${i}">${i + 1}</button>`;
+                }).join("")}
+        </div>
+      `;
+
+                root.querySelectorAll("[data-opt]").forEach(btn => {
+                    btn.onclick = () => {
+                        state.answers[state.index] = Number(btn.dataset.opt);
+                        saveState();
+                        render();
+                    };
+                });
+
+                root.querySelectorAll("[data-goto]").forEach(btn => {
+                    btn.onclick = () => {
+                        state.index = Number(btn.dataset.goto);
+                        saveState();
+                        render();
+                    };
+                });
+
+                const act = (name, fn) => {
+                    const el = root.querySelector(`[data-act="${name}"]`);
+                    if (el) el.onclick = fn;
+                };
+
+                act("flag", () => { state.flagged[state.index] = !state.flagged[state.index]; saveState(); render(); });
+                act("theme", () => { applyTheme(THEMES[(THEMES.indexOf(state.theme) + 1) % THEMES.length]); render(); });
+                act("toggle-q-ar", () => { state.qTransOpen[state.index] = !state.qTransOpen[state.index]; saveState(); render(); });
+                act("toggle-exp-ar", () => { state.expTransOpen[state.index] = !state.expTransOpen[state.index]; saveState(); render(); });
+                act("prev", () => { state.index = Math.max(0, state.index - 1); saveState(); render(); });
+                act("next", () => { state.index = Math.min(questions.length - 1, state.index + 1); saveState(); render(); });
+                act("reset", () => {
+                    localStorage.removeItem(STORAGE_KEY);
+                    state.index = 0; state.answers = {}; state.flagged = {}; state.qTransOpen = {}; state.expTransOpen = {};
+                    render();
+                });
+            }
+
+            document.addEventListener("keydown", (e) => {
+                const q = questions[state.index];
+                if (!q) return;
+                if (["1", "2", "3", "4"].includes(e.key) && state.answers[state.index] === undefined) {
+                    const idx = Number(e.key) - 1;
+                    if (idx < q.optionsEn.length) {
+                        state.answers[state.index] = idx;
+                        saveState();
+                        render();
+                    }
+                } else if (e.key === "ArrowRight") {
+                    state.index = Math.min(questions.length - 1, state.index + 1);
+                    saveState();
+                    render();
+                } else if (e.key === "ArrowLeft") {
+                    state.index = Math.max(0, state.index - 1);
+                    saveState();
+                    render();
+                }
+            });
+
+            render();
+        }
+
+        const existingArray = window.questions || window.quizData || window.CHM_QUESTIONS;
+        if (Array.isArray(existingArray) && existingArray.length) {
+            mountProExam(existingArray);
+        } else {
+            window.mountProExam = mountProExam;
+        }
+    })();
+</script>
 
 </html>
