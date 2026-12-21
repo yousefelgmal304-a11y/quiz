@@ -1865,367 +1865,2226 @@
         }
     })();
 </script>
-<!-- ===== CHM 3101 PRO EXAM OVERLAY (SAFE DROP-IN) ===== -->
-<style>
-    :root {
-        --bg-main: #0b1120;
-        --bg-card: #111827;
-        --bg-elevated: #1e293b;
-        --border-subtle: rgba(148, 163, 184, 0.18);
-        --text-main: #e2e8f0;
-        --text-muted: #94a3b8;
-        --accent-primary: #38bdf8;
-        --accent-secondary: #a78bfa;
-        --ok: #34d399;
-        --bad: #fb7185;
-        --flag: #fbbf24;
-    }
-
-    [data-quiz-theme="slate"] {
-        --bg-main: #11161d;
-        --bg-card: #19212c;
-        --bg-elevated: #243040;
-        --accent-primary: #60a5fa;
-        --accent-secondary: #c084fc;
-    }
-
-    [data-quiz-theme="light"] {
-        --bg-main: #f1f5f9;
-        --bg-card: #ffffff;
-        --bg-elevated: #f8fafc;
-        --border-subtle: rgba(15, 23, 42, 0.12);
-        --text-main: #0f172a;
-        --text-muted: #475569;
-        --accent-primary: #0284c7;
-        --accent-secondary: #7c3aed;
-        --ok: #059669;
-        --bad: #e11d48;
-        --flag: #d97706;
-    }
-
-    .exam-shell {
-        direction: ltr;
-        background: var(--bg-main);
-        color: var(--text-main);
-        min-height: 100vh;
-        padding: 16px;
-        font-family: system-ui, -apple-system, sans-serif;
-    }
-
-    .exam-topbar {
-        position: sticky;
-        top: 0;
-        z-index: 20;
-        display: flex;
-        flex-wrap: wrap;
-        gap: 10px;
-        align-items: center;
-        justify-content: space-between;
-        background: var(--bg-card);
-        border: 1px solid var(--border-subtle);
-        border-radius: 14px;
-        padding: 12px 16px;
-        margin-bottom: 16px;
-    }
-
-    .exam-card {
-        background: linear-gradient(180deg, var(--bg-card), var(--bg-elevated));
-        border: 1px solid var(--border-subtle);
-        border-radius: 18px;
-        padding: 20px;
-        box-shadow: 0 14px 32px rgba(0, 0, 0, 0.25);
-    }
-
-    .exam-btn {
-        border: 1px solid var(--border-subtle);
-        background: var(--bg-elevated);
-        color: var(--text-main);
-        border-radius: 10px;
-        padding: 8px 12px;
-        font-size: 0.9rem;
-        cursor: pointer;
-    }
-
-    .exam-btn--accent {
-        border-color: var(--accent-secondary);
-        color: var(--accent-secondary);
-    }
-
-    .exam-option {
-        width: 100%;
-        text-align: left;
-        background: var(--bg-card);
-        color: var(--text-main);
-        border: 1px solid var(--border-subtle);
-        border-radius: 12px;
-        padding: 12px 14px;
-        margin-bottom: 10px;
-        cursor: pointer;
-    }
-
-    .exam-option.is-correct {
-        border-color: var(--ok);
-    }
-
-    .exam-option.is-wrong {
-        border-color: var(--bad);
-    }
-
-    .ar-box {
-        direction: rtl;
-        text-align: right;
-        margin-top: 12px;
-        padding: 12px 14px;
-        border-radius: 12px;
-        border-right: 4px solid var(--accent-secondary);
-        background: var(--bg-card);
-        color: var(--text-main);
-    }
-
-    .feedback-panel {
-        margin-top: 16px;
-        padding: 14px;
-        border-radius: 14px;
-        border: 1px solid var(--border-subtle);
-        background: var(--bg-card);
-    }
-
-    .palette-grid {
-        display: grid;
-        grid-template-columns: repeat(auto-fill, minmax(38px, 1fr));
-        gap: 8px;
-        margin-top: 16px;
-    }
-
-    .palette-dot {
-        height: 36px;
-        border-radius: 9px;
-        border: 1px solid var(--border-subtle);
-        background: var(--bg-card);
-        color: var(--text-muted);
-        cursor: pointer;
-        font-weight: 600;
-    }
-
-    .palette-dot.is-current {
-        outline: 2px solid var(--accent-primary);
-        color: var(--text-main);
-    }
-
-    .palette-dot.is-ok {
-        border-color: var(--ok);
-        color: var(--ok);
-    }
-
-    .palette-dot.is-bad {
-        border-color: var(--bad);
-        color: var(--bad);
-    }
-
-    .palette-dot.is-flagged {
-        box-shadow: inset 0 -3px 0 var(--flag);
-    }
-</style>
-
 <script>
-    (() => {
-        const STORAGE_KEY = "chm3101_pro_state_v1";
-        const THEMES = ["dark", "slate", "light"];
+    (function () {
+        if (typeof questionsData === 'undefined') return;
 
-        const state = Object.assign(
+        const exam1Backup = questionsData.slice();
+        let activeExam = 1;
+
+        const exam2Questions = [
+            // ================= Section A: AAS (10 Questions) =================
             {
-                theme: "dark",
-                index: 0,
-                answers: {},
-                flagged: {},
-                qTransOpen: {},
-                expTransOpen: {}
+                id: 1,
+                section: "Exam 2 - AAS",
+                ref: "Chapter 1: AAS (Q1)",
+                q_en: "In AAS, atoms must be in the:",
+                q_ar: "في مطيافية الامتصاص الذري (AAS)، يجب أن تكون الذرات في:",
+                options_en: [
+                    "Ionized state",
+                    "Molecular state",
+                    "Ground state",
+                    "Excited state"
+                ],
+                options_ar: [
+                    "الحالة المتأينة",
+                    "الحالة الجزيئية",
+                    "الحالة الأرضية (Ground state)",
+                    "الحالة المثارة"
+                ],
+                answer: 2,
+                explanation: "يعتمد الامتصاص الذري (AAS) على امتصاص الذرات الحرة في الحالة الأرضية (Ground state) للأشعة المميزة للعنصر."
             },
-            JSON.parse(localStorage.getItem(STORAGE_KEY) || "{}")
-        );
+            {
+                id: 2,
+                section: "Exam 2 - AAS",
+                ref: "Chapter 1: AAS Atomization (Q2)",
+                q_en: "The most commonly used atomizer in AAS is:",
+                q_ar: "وحدة التذرية الأكثر استخداماً في الامتصاص الذري (AAS) هي:",
+                options_en: [
+                    "ICP torch",
+                    "Flame burner",
+                    "Microwave cavity",
+                    "Hollow electrode discharge"
+                ],
+                options_ar: [
+                    "شعلة ICP",
+                    "موقد اللهب (Flame burner)",
+                    "تجويف الميكروويف",
+                    "تفريغ القطب المجوف"
+                ],
+                answer: 1,
+                explanation: "الموقد (Flame burner) هو وحدة التذرية الأكثر شيوعاً في أجهزة الامتصاص الذري الروتينية (FAAS)."
+            },
+            {
+                id: 3,
+                section: "Exam 2 - AAS",
+                ref: "Chapter 1: Radiation Sources (Q3)",
+                q_en: "Hollow cathode lamps emit:",
+                q_ar: "تبعث لمبات الكاثود المجوف (HCL):",
+                options_en: [
+                    "A continuum spectrum",
+                    "A line spectrum of the analyte",
+                    "A blackbody radiation spectrum",
+                    "UV broadband light"
+                ],
+                options_ar: [
+                    "طيفاً مستمراً",
+                    "طيفاً خطياً مميزاً للعنصر المحلل",
+                    "طيف إشعاع الجسم الأسود",
+                    "ضوء فوق بنفسجي عريض النطاق"
+                ],
+                answer: 1,
+                explanation: "تعد لمبة الكاثود المجوف (HCL) مصدراً خطياً يبعث طيفاً خطياً (Line spectrum) مميزاً للعنصر المراد قياسه."
+            },
+            {
+                id: 4,
+                section: "Exam 2 - AAS",
+                ref: "Chapter 1: Background Correction (Q4)",
+                q_en: "Background correction in AAS is used to compensate for:",
+                q_ar: "يُستخدم تصحيح الخلفية في AAS للتعويض عن:",
+                options_en: [
+                    "Spectral line broadening",
+                    "Molecular absorption and flame scattering",
+                    "Doppler shift",
+                    "Noise from the detector"
+                ],
+                options_ar: [
+                    "اتساع الخط الطيفي",
+                    "الامتصاص الجزيئي وتشتت اللهب",
+                    "إزاحة دوبلر",
+                    "ضوضاء الكاشف"
+                ],
+                answer: 1,
+                explanation: "يُستخدم تصحيح الخلفية لتعويض الامتصاص الجزيئي وتشتت الضوء (Scattering) الناتج عن اللهب ومصفوفة العينة."
+            },
+            {
+                id: 5,
+                section: "Exam 2 - AAS",
+                ref: "Chapter 1: FAAS vs. GFAAS (Q5)",
+                q_en: "Sensitivity in AAS is enhanced by:",
+                q_ar: "تزداد الحساسية في AAS عن طريق:",
+                options_en: [
+                    "Lowering the acetylene flow rate",
+                    "Increasing flame temperature",
+                    "Using a graphite furnace",
+                    "Reducing sample volume"
+                ],
+                options_ar: [
+                    "خفض تدفق الأسيتيلين",
+                    "زيادة درجة حرارة اللهب",
+                    "استخدام فرن الجرافيت (Graphite furnace)",
+                    "تقليل حجم العينة"
+                ],
+                answer: 2,
+                explanation: "فرن الجرافيت (GFAAS) يرفع الحساسية بشكل كبير لأن العينة كلها تُذرّى وتبقى الذرات في مسار الضوء لفترة أطول."
+            },
+            {
+                id: 6,
+                section: "Exam 2 - AAS",
+                ref: "Chapter 1: Flame Atomization (Q6)",
+                q_en: "Which flame is most commonly used for AAS?",
+                q_ar: "أي لهب هو الأكثر استخداماً في AAS؟",
+                options_en: [
+                    "Nitro-oxygen",
+                    "Acetylene-air",
+                    "Acetylene-nitrous oxide",
+                    "Hydrogen-air"
+                ],
+                options_ar: [
+                    "نيترو-أكسجين",
+                    "أسيتيلين-هواء (Acetylene-air)",
+                    "أسيتيلين-أكسيد النيتروز",
+                    "هيدروجين-هواء"
+                ],
+                answer: 1,
+                explanation: "لهب الأسيتيلين-الهواء (Air-acetylene) هو الأكثر استخداماً في FAAS لدرجة حرارته المناسبة (~2300°C) واستقراره وانخفاض تكلفته."
+            },
+            {
+                id: 7,
+                section: "Exam 2 - AAS",
+                ref: "Chapter 1: Interferences in FAAS (Q7)",
+                q_en: "Chemical interference in AAS can be minimized by:",
+                q_ar: "يمكن تقليل التداخل الكيميائي في AAS عن طريق:",
+                options_en: [
+                    "Adding releasing agents",
+                    "Changing detector",
+                    "Cooling the flame",
+                    "Decreasing lamp current"
+                ],
+                options_ar: [
+                    "إضافة عوامل محرّرة (Releasing agents)",
+                    "تغيير الكاشف",
+                    "تبريد اللهب",
+                    "تقليل تيار اللمبة"
+                ],
+                answer: 0,
+                explanation: "إضافة عوامل محرّرة (Releasing agents) أو عوامل واقية تتفاعل مع المتداخل وتحرر العنصر المراد قياسه."
+            },
+            {
+                id: 8,
+                section: "Exam 2 - AAS",
+                ref: "Chapter 1: GFAAS Furnace Program (Q8)",
+                q_en: "In graphite furnace AAS, the step responsible for removal of matrix components is:",
+                q_ar: "في فرن الجرافيت (GFAAS)، الخطوة المسؤولة عن إزالة مكونات المصفوفة هي:",
+                options_en: [
+                    "Ashing",
+                    "Atomization",
+                    "Drying",
+                    "Excitation"
+                ],
+                options_ar: [
+                    "الترميد (Ashing)",
+                    "التذرية",
+                    "التجفيف",
+                    "الإثارة"
+                ],
+                answer: 0,
+                explanation: "خطوة الترميد (Ashing / Pyrolysis) تزيل مكونات المصفوفة والمواد العضوية قبل مرحلة التذرية."
+            },
+            {
+                id: 9,
+                section: "Exam 2 - AAS",
+                ref: "Chapter 1: Background Correction (Q9)",
+                q_en: "Zeeman background correction uses:",
+                q_ar: "يستخدم تصحيح الخلفية بطريقة زيمان (Zeeman):",
+                options_en: [
+                    "Magnetic splitting of atomic lines",
+                    "Thermal conductivity",
+                    "Fluorescence emission",
+                    "Molecular absorption"
+                ],
+                options_ar: [
+                    "الفصل المغناطيسي للخطوط الذرية",
+                    "التوصيل الحراري",
+                    "انبعاث الفلورة",
+                    "الامتصاص الجزيئي"
+                ],
+                answer: 0,
+                explanation: "تعتمد طريقة زيمان على فصل الخطوط الذرية بواسطة مجال مغناطيسي (Magnetic splitting) للتمييز بين امتصاص العنصر والخلفية."
+            },
+            {
+                id: 10,
+                section: "Exam 2 - AAS",
+                ref: "Chapter 1: Applications of AAS (Q10)",
+                q_en: "AAS is generally best suited for measuring:",
+                q_ar: "تقنية AAS أنسب عموماً لقياس:",
+                options_en: [
+                    "High concentrations (>1000 ppm)",
+                    "Trace metals (ppb to ppm)",
+                    "Organic compounds",
+                    "Noble gases"
+                ],
+                options_ar: [
+                    "التركيزات العالية (>1000 ppm)",
+                    "الفلزات النزرة (ppb إلى ppm)",
+                    "المركبات العضوية",
+                    "الغازات النبيلة"
+                ],
+                answer: 1,
+                explanation: "تستخدم تقنية AAS بشكل رئيسي لتقدير العناصر والفلزات النزرة (Trace metals) بتركيزات تتراوح من ppb إلى ppm."
+            },
 
-        function saveState() {
-            localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
-        }
+            // ================= Section B: AES (10 Questions) =================
+            {
+                id: 11,
+                section: "Exam 2 - AES",
+                ref: "Chapter 2: AES Principle (Q11)",
+                q_en: "In AES, atoms emit radiation when they:",
+                q_ar: "في مطيافية الانبعاث الذري (AES)، تبعث الذرات إشعاعاً عندما:",
+                options_en: [
+                    "Are cooled",
+                    "Return to ground state from excited state",
+                    "Absorb UV light",
+                    "Undergo ionization"
+                ],
+                options_ar: [
+                    "تبرد",
+                    "تعود إلى الحالة الأرضية من الحالة المثارة",
+                    "تمتص أشعة UV",
+                    "تتعرض للتأين"
+                ],
+                answer: 1,
+                explanation: "ينبعث الإشعاع في AES عندما تعود الذرات المثارة من مستوى طاقة أعلى إلى الحالة الأرضية (Ground state)."
+            },
+            {
+                id: 12,
+                section: "Exam 2 - AES",
+                ref: "Chapter 2: ICP-AES (Q12)",
+                q_en: "The excitation source in ICP-AES is:",
+                q_ar: "مصدر الإثارة في جهاز ICP-AES هو:",
+                options_en: [
+                    "Flame",
+                    "Xenon lamp",
+                    "Plasma generated by argon",
+                    "Microwave cavity"
+                ],
+                options_ar: [
+                    "اللهب",
+                    "لمبة زينون",
+                    "بلازما متولدة من غاز الأرجون",
+                    "تجويف ميكروويف"
+                ],
+                answer: 2,
+                explanation: "يعتمد ICP-AES على بلازما متولدة من تأين غاز الأرجون بواسطة مجال تردد راديوي (RF)."
+            },
+            {
+                id: 13,
+                section: "Exam 2 - AES",
+                ref: "Chapter 2: ICP-AES (Q13)",
+                q_en: "ICP-AES provides high sensitivity because:",
+                q_ar: "يوفر ICP-AES حساسية عالية بسبب:",
+                options_en: [
+                    "Low plasma temperature",
+                    "High population of ionized atoms",
+                    "High excitation temperature (~8000 K)",
+                    "High pressure operation"
+                ],
+                options_ar: [
+                    "انخفاض حرارة البلازما",
+                    "ارتفاع عدد الذرات المتأينة",
+                    "ارتفاع درجة حرارة الإثارة (~8000 K)",
+                    "التشغيل تحت ضغط عالٍ"
+                ],
+                answer: 2,
+                explanation: "توفر بلازما الأرجون درجة حرارة إثارة عالية جداً (حوالي 6000–10000 K)، مما يعطي تذرية وإثارة ممتازة وحساسية عالية."
+            },
+            {
+                id: 14,
+                section: "Exam 2 - AES",
+                ref: "Chapter 2: Multi-elemental Analysis (Q14)",
+                q_en: "The main advantage of AES over AAS is:",
+                q_ar: "الميزة الرئيسية لـ AES مقارنة بـ AAS هي:",
+                options_en: [
+                    "Lower temperature",
+                    "Multi-element detection",
+                    "Less spectral interference",
+                    "Use of cheaper gases"
+                ],
+                options_ar: [
+                    "درجة حرارة أقل",
+                    "الكشف متعدد العناصر في وقت واحد",
+                    "تداخل طيفي أقل",
+                    "استخدام غازات أرخص"
+                ],
+                answer: 1,
+                explanation: "أهم ميزة في AES هي القدرة على تقدير عدة عناصر معاً في نفس الوقت (Multi-element detection)."
+            },
+            {
+                id: 15,
+                section: "Exam 2 - AES",
+                ref: "Chapter 1 & 2: Sample Introduction (Q15)",
+                q_en: "Nebulization converts the sample into:",
+                q_ar: "تحول عملية التبخير (Nebulization) العينة إلى:",
+                options_en: [
+                    "Plasma",
+                    "Molecular vapor",
+                    "Aerosol droplets",
+                    "Solid particulates"
+                ],
+                options_ar: [
+                    "بلازما",
+                    "بخار جزيئي",
+                    "قطيرات رذاذ دقيقة (Aerosol droplets)",
+                    "جسيمات صلبة"
+                ],
+                answer: 2,
+                explanation: "عملية الـ Nebulization تحول العينة السائلة إلى قطيرات رذاذ دقيقة (Aerosol droplets)."
+            },
+            {
+                id: 16,
+                section: "Exam 2 - AES",
+                ref: "Chapter 2: Interferences in AES (Q16)",
+                q_en: "Self-absorption in AES occurs when:",
+                q_ar: "يحدث الامتصاص الذاتي في AES عندما:",
+                options_en: [
+                    "Atoms reabsorb emitted photons",
+                    "Detector becomes saturated",
+                    "Plasma temperature increases",
+                    "Background rises"
+                ],
+                options_ar: [
+                    "تعيد الذرات امتصاص الفوتونات المنبعثة",
+                    "يتشبع الكاشف",
+                    "تزداد حرارة البلازما",
+                    "ترتفع الخلفية"
+                ],
+                answer: 0,
+                explanation: "يحدث الامتصاص الذاتي عندما تمتص الذرات غير المثارة جزءاً من الفوتونات المنبعثة من نفس العنصر."
+            },
+            {
+                id: 17,
+                section: "Exam 2 - AES",
+                ref: "Chapter 2: Spectral Line Broadening (Q17)",
+                q_en: "The emission line width in AES is mainly due to:",
+                q_ar: "يعود عرض خط الانبعاث في AES بشكل رئيسي إلى:",
+                options_en: [
+                    "Natural broadening",
+                    "Doppler broadening",
+                    "Pressure broadening",
+                    "All of the above"
+                ],
+                options_ar: [
+                    "الاتساع الطبيعي",
+                    "اتساع دوبلر (الحراري)",
+                    "اتساع الضغط (التصادمي)",
+                    "جميع ما سبق"
+                ],
+                answer: 3,
+                explanation: "يتحدد عرض خط الانبعاث نتيجة اجتماع الاتساع الطبيعي، واتساع دوبلر (الحراري)، واتساع الضغط (التصادمي)."
+            },
+            {
+                id: 18,
+                section: "Exam 2 - AES",
+                ref: "Chapter 2: Excitation Sources (Q18)",
+                q_en: "Which AES technique excites atoms using a DC arc or spark?",
+                q_ar: "أي تقنية AES تثير الذرات باستخدام قوس أو شرارة تيار مستمر؟",
+                options_en: [
+                    "Flame photometry",
+                    "ICP-AES",
+                    "Arc/spark emission",
+                    "Laser-induced breakdown spectroscopy"
+                ],
+                options_ar: [
+                    "مطيافية اللهب",
+                    "ICP-AES",
+                    "انبعاث القوس/الشرارة (Arc/spark emission)",
+                    "LIBS"
+                ],
+                answer: 2,
+                explanation: "تستخدم تقنية Arc/spark emission قوساً أو شرارة كهربائية لإثارة الذرات في العينات الصلبة غالباً."
+            },
+            {
+                id: 19,
+                section: "Exam 2 - AES",
+                ref: "Chapter 2: Calibration & Matrix Effects (Q19)",
+                q_en: "The matrix effect in AES can be minimized by:",
+                q_ar: "يمكن تقليل تأثير المصفوفة في AES عن طريق:",
+                options_en: [
+                    "Lowering plasma temperature",
+                    "Using internal standards",
+                    "Increasing flow rate",
+                    "Diluting plasma gas"
+                ],
+                options_ar: [
+                    "خفض حرارة البلازما",
+                    "استخدام المعايير الداخلية (Internal standards)",
+                    "زيادة معدل التدفق",
+                    "تخفيف غاز البلازما"
+                ],
+                answer: 1,
+                explanation: "استخدام المعيار الداخلي (Internal standard) يساعد على تعويض تداخلات المصفوفة وتقلبات الإدخال والجهاز."
+            },
+            {
+                id: 20,
+                section: "Exam 2 - AES",
+                ref: "Chapter 2: ICP-AES (Q20)",
+                q_en: "The main gas used in ICP-AES is:",
+                q_ar: "الغاز الأساسي المستخدم في ICP-AES هو:",
+                options_en: [
+                    "Helium",
+                    "Nitrogen",
+                    "Argon",
+                    "Oxygen"
+                ],
+                options_ar: [
+                    "الهيليوم",
+                    "النيتروجين",
+                    "الأرجون (Argon)",
+                    "الأكسجين"
+                ],
+                answer: 2,
+                explanation: "غاز الأرجون (Argon) هو الغاز الأساسي المستخدم لتكوين البلازما وحمل العينة وتبريد الشعلة في ICP-AES."
+            },
 
-        function applyTheme(theme) {
-            state.theme = THEMES.includes(theme) ? theme : "dark";
-            document.documentElement.setAttribute("data-quiz-theme", state.theme);
-            saveState();
-        }
+            // ================= Section C: AFS (10 Questions) =================
+            {
+                id: 21,
+                section: "Exam 2 - AFS",
+                ref: "Chapter 3: AFS Principle (Q21)",
+                q_en: "AFS involves measurement of:",
+                q_ar: "تتضمن تقنية الفلورة الذرية (AFS) قياس:",
+                options_en: [
+                    "Emitted radiation after thermal excitation",
+                    "Absorption of radiation only",
+                    "Fluorescence after resonant excitation",
+                    "Scattering of light"
+                ],
+                options_ar: [
+                    "الإشعاع المنبعث بعد الإثارة الحرارية",
+                    "امتصاص الإشعاع فقط",
+                    "الفلورة بعد الإثارة الرنينية",
+                    "تشتت الضوء"
+                ],
+                answer: 2,
+                explanation: "تقيس AFS إشعاع الفلورة المنبعث من الذرات الغازية بعد إثارتها ضوئياً (Optical / resonant excitation)."
+            },
+            {
+                id: 22,
+                section: "Exam 2 - AFS",
+                ref: "Chapter 3: AFS Instrumentation (Q22)",
+                q_en: "Which light source is commonly used in AFS?",
+                q_ar: "أي مصدر ضوء يُستخدم عادةً في AFS؟",
+                options_en: [
+                    "Deuterium lamp",
+                    "Laser",
+                    "IR source",
+                    "Tungsten filament lamp"
+                ],
+                options_ar: [
+                    "لمبة الديوتيريوم",
+                    "الليزر (Laser)",
+                    "مصدر أشعة تحت حمراء",
+                    "لمبة فتيل التنجستن"
+                ],
+                answer: 1,
+                explanation: "يُستخدم الليزر (Laser) أو المصابيح عالية الشدة كمصدر إثارة في أجهزة AFS الحديثة مثل (LEAFS)."
+            },
+            {
+                id: 23,
+                section: "Exam 2 - AFS",
+                ref: "Chapter 3: Advantages of AFS (Q23)",
+                q_en: "AFS has higher sensitivity than AAS because:",
+                q_ar: "تتمتع AFS بحساسية أعلى من AAS لأن:",
+                options_en: [
+                    "Fluorescence is measured against a dark background",
+                    "Flame temperature is higher",
+                    "It uses continuum sources",
+                    "Lower atomization temperature"
+                ],
+                options_ar: [
+                    "الفلورة تُقاس ضد خلفية مظلمة",
+                    "حرارة اللهب أعلى",
+                    "تستخدم مصادر مستمرة",
+                    "درجة حرارة التذرية أقل"
+                ],
+                answer: 0,
+                explanation: "تقاس إشارة الفلورة عادة بزاوية 90° ضد خلفية مظلمة منخفضة، مما يمنح نسبة إشارة إلى ضوضاء عالية وحساسية أكبر."
+            },
+            {
+                id: 24,
+                section: "Exam 2 - AFS",
+                ref: "Chapter 3: AFS Principle (Q24)",
+                q_en: "In AFS, resonance fluorescence occurs when:",
+                q_ar: "في AFS، تحدث الفلورة الرنينية عندما:",
+                options_en: [
+                    "Emitted wavelength = absorbed wavelength",
+                    "Emission wavelength > absorption wavelength",
+                    "Emission wavelength < absorption wavelength",
+                    "No emission occurs"
+                ],
+                options_ar: [
+                    "الطول الموجي المنبعث = الطول الموجي الممتص",
+                    "الطول الموجي المنبعث > الممتص",
+                    "الطول الموجي المنبعث < الممتص",
+                    "لا يحدث انبعاث"
+                ],
+                answer: 0,
+                explanation: "تحدث الفلورة الرنينية (Resonance fluorescence) عندما يكون الطول الموجي للضوء المنبعث مساوياً للطول الموجي الممتص."
+            },
+            {
+                id: 25,
+                section: "Exam 2 - AFS",
+                ref: "Chapter 3: AFS Interferences (Q25)",
+                q_en: "Chemical interferences in AFS are:",
+                q_ar: "التداخلات الكيميائية في AFS تكون:",
+                options_en: [
+                    "More severe than in AAS",
+                    "Less severe because atoms are in ground states",
+                    "Eliminated completely",
+                    "Only from ionization"
+                ],
+                options_ar: [
+                    "أكثر حدة من AAS",
+                    "أقل حدة لأن الذرات في الحالة الأرضية",
+                    "مختفية تماماً",
+                    "ناتجة عن التأين فقط"
+                ],
+                answer: 1,
+                explanation: "تعد التداخلات أقل حدة نسبياً مقارنة بغيرها لأن الإثارة الضوئية انتقائية للعنصر وتُجرى في ظروف أبسط."
+            },
+            {
+                id: 26,
+                section: "Exam 2 - AFS",
+                ref: "Chapter 3: Sample Atomization in AFS (Q26)",
+                q_en: "Hydride generation AFS is suitable for:",
+                q_ar: "تقنية توليد الهيدريد (HG-AFS) مناسبة لـ:",
+                options_en: [
+                    "Alkali metals",
+                    "Transition metals",
+                    "Hydride-forming elements (As, Se, Sb)",
+                    "Noble gases"
+                ],
+                options_ar: [
+                    "الفلزات القلوية",
+                    "الفلزات الانتقالية",
+                    "العناصر المكونة للهيدريد (As, Se, Sb)",
+                    "الغازات النبيلة"
+                ],
+                answer: 2,
+                explanation: "توليد الهيدريد مناسب للعناصر المكونة لهيدريدات متطايرة مثل الزرنيخ (As) والسيلينيوم (Se) والأنتيمون (Sb)."
+            },
+            {
+                id: 27,
+                section: "Exam 2 - AFS",
+                ref: "Chapter 3: CVAFS (Q27)",
+                q_en: "Cold vapor AFS is used for:",
+                q_ar: "تُستخدم تقنية البخار البارد (CVAFS) لـ:",
+                options_en: [
+                    "Silver",
+                    "Arsenic",
+                    "Mercury",
+                    "Sodium"
+                ],
+                options_ar: [
+                    "الفضة",
+                    "الزرنيخ",
+                    "الزئبق (Mercury)",
+                    "الصوديوم"
+                ],
+                answer: 2,
+                explanation: "تقنية البخار البارد (CVAFS) مخصصة للزئبق (Hg) لأنه الفلز الوحيد ذو ضغط بخاري ملحوظ عند درجة حرارة الغرفة."
+            },
+            {
+                id: 28,
+                section: "Exam 2 - AFS",
+                ref: "Chapter 3: AFS Principle (Q28)",
+                q_en: "The fluorescence intensity is proportional to:",
+                q_ar: "تتناسب شدة الفلورة طردياً مع:",
+                options_en: [
+                    "Concentration of atoms in excited state",
+                    "Square of concentration",
+                    "Flame height",
+                    "Lamp power only"
+                ],
+                options_ar: [
+                    "تركيز الذرات في الحالة المثارة",
+                    "مربع التركيز",
+                    "ارتفاع اللهب",
+                    "قدرة اللمبة فقط"
+                ],
+                answer: 0,
+                explanation: "تتناسب شدة الفلورة المنبعثة طردياً مع تركيز الذرات في حالة الإثارة (ومع تركيز العنصر في المدى الخطي)."
+            },
+            {
+                id: 29,
+                section: "Exam 2 - AFS",
+                ref: "Chapter 3: AFS Interferences (Q29)",
+                q_en: "Quenching in AFS refers to:",
+                q_ar: "يشير مصطلح الإخماد (Quenching) في AFS إلى:",
+                options_en: [
+                    "Enhanced fluorescence",
+                    "Reduced fluorescence by collisions",
+                    "Increased atomization",
+                    "Increased noise"
+                ],
+                options_ar: [
+                    "زيادة الفلورة",
+                    "انخفاض الفلورة بسبب التصادمات",
+                    "زيادة التذرية",
+                    "زيادة الضوضاء"
+                ],
+                answer: 1,
+                explanation: "الإخماد (Quenching) هو انخفاض شدة الفلورة نتيجة فقدان الذرات المثارة لطاقتها بالتصادمات غير الإشعاعية."
+            },
+            {
+                id: 30,
+                section: "Exam 2 - AFS",
+                ref: "Chapter 3: AFS Detectors (Q30)",
+                q_en: "AFS detectors commonly include:",
+                q_ar: "تشمل كواشف AFS الشائعة:",
+                options_en: [
+                    "IR bolometers",
+                    "Photomultiplier tubes",
+                    "Charge amplifier",
+                    "Mass spectrometers"
+                ],
+                options_ar: [
+                    "بولومترات الأشعة تحت الحمراء",
+                    "أنابيب المضاعف الضوئي (PMT)",
+                    "مضخم شحنة",
+                    "مطياف الكتلة"
+                ],
+                answer: 1,
+                explanation: "أنبوب المضاعف الضوئي (PMT) هو الكاشف الأكثر استخداماً في AFS لحساسيته العالية جداً للأشعة فوق البنفسجية والمرئية."
+            },
 
-        function normalizeQuestion(raw, idx) {
-            return {
-                id: idx,
-                topic: raw.topic || raw.category || "CHM 3101",
-                qEn: raw.q_en || raw.question_en || raw.question || "",
-                qAr: raw.q_ar || raw.question_ar || raw.translation_ar || "",
-                optionsEn: raw.options_en || raw.options || [],
-                correctIndex: typeof raw.answer === "number" ? raw.answer : (raw.correct ?? 0),
-                explainEn: raw.explain_en || raw.explanation_en || raw.explanation || "",
-                explainAr: raw.explain_ar || raw.explanation_ar || ""
-            };
-        }
+            // ================= Section D: IR (10 Questions) =================
+            {
+                id: 31,
+                section: "Exam 2 - IR",
+                ref: "Chapter 4: IR Principles (Q31)",
+                q_en: "IR spectroscopy is based on:",
+                q_ar: "تعتمد مطيافية الأشعة تحت الحمراء (IR) على:",
+                options_en: [
+                    "Electronic transitions",
+                    "Nuclear energy transitions",
+                    "Vibrational transitions",
+                    "Ionization"
+                ],
+                options_ar: [
+                    "الانتقالات الإلكترونية",
+                    "انتقالات الطاقة النووية",
+                    "الانتقالات الاهتزازية",
+                    "التأين"
+                ],
+                answer: 2,
+                explanation: "تعتمد مطيافية الأشعة تحت الحمراء (IR) على الانتقالات الاهتزازية والدورانية في الروابط التساهمية للجزيئات."
+            },
+            {
+                id: 32,
+                section: "Exam 2 - IR",
+                ref: "Chapter 4: IR Spectrum Regions (Q32)",
+                q_en: "Which region is considered the fingerprint region?",
+                q_ar: "أي منطقة تُعد منطقة البصمة (Fingerprint region)؟",
+                options_en: [
+                    "4000–2500 cm⁻¹",
+                    "1400–400 cm⁻¹",
+                    "10,000–8000 cm⁻¹",
+                    "100–10 cm⁻¹"
+                ],
+                options_ar: [
+                    "4000–2500 cm⁻¹",
+                    "1400–400 cm⁻¹",
+                    "10,000–8000 cm⁻¹",
+                    "100–10 cm⁻¹"
+                ],
+                answer: 1,
+                explanation: "تُعرف المنطقة من 1400 إلى 400 cm⁻¹ تقريباً بمنطقة البصمة الجزيئية (Fingerprint region)."
+            },
+            {
+                id: 33,
+                section: "Exam 2 - IR",
+                ref: "Chapter 4: Qualitative Analysis in IR (Q33)",
+                q_en: "The group frequency region typically shows:",
+                q_ar: "تُظهر منطقة ترددات المجموعات الوظيفية عادةً:",
+                options_en: [
+                    "C-H, O-H, N-H stretching",
+                    "Complex bending vibrations",
+                    "Stereochemical information",
+                    "Rotational transitions"
+                ],
+                options_ar: [
+                    "اهتزازات مط روابط C-H, O-H, N-H",
+                    "اهتزازات انحناء معقدة",
+                    "معلومات فراغية",
+                    "انتقالات دورانية"
+                ],
+                answer: 0,
+                explanation: "تظهر منطقة ترددات المجموعات الوظيفية اهتزازات المط المميزة للروابط مثل O-H وN-H وC-H وC=O."
+            },
+            {
+                id: 34,
+                section: "Exam 2 - IR",
+                ref: "Chapter 4: FTIR Instrumentation (Q34)",
+                q_en: "FTIR uses:",
+                q_ar: "يستخدم جهاز FTIR:",
+                options_en: [
+                    "Monochromator",
+                    "Interferometer",
+                    "Flame source",
+                    "Magnetic field"
+                ],
+                options_ar: [
+                    "مونوكروماتور",
+                    "مقياس التداخل (Interferometer)",
+                    "مصدر لهب",
+                    "مجال مغناطيسي"
+                ],
+                answer: 1,
+                explanation: "يستخدم جهاز FTIR مقياس التداخل (Michelson Interferometer) بدلاً من المونوكروماتور التقليدي."
+            },
+            {
+                id: 35,
+                section: "Exam 2 - IR",
+                ref: "Chapter 4: FTIR Interferogram (Q35)",
+                q_en: "The interferogram is a plot of:",
+                q_ar: "مخطط التداخل (Interferogram) هو رسم بياني يوضح:",
+                options_en: [
+                    "Absorbance vs frequency",
+                    "Intensity vs frequency",
+                    "Intensity vs optical path difference",
+                    "Energy vs time"
+                ],
+                options_ar: [
+                    "الامتصاصية مقابل التردد",
+                    "الشدة مقابل التردد",
+                    "الشدة مقابل فرق المسار البصري",
+                    "الطاقة مقابل الزمن"
+                ],
+                answer: 2,
+                explanation: "الـ Interferogram هو رسم بياني يوضح شدة الضوء المتداخل مقابل فرق المسار البصري (Optical path difference)."
+            },
+            {
+                id: 36,
+                section: "Exam 2 - IR",
+                ref: "Chapter 4: Quantitative IR (Q36)",
+                q_en: "Beer-Lambert law in IR relates absorbance to:",
+                q_ar: "يربط قانون بير-لامبرت في IR الامتصاصية بـ:",
+                options_en: [
+                    "Concentration",
+                    "Pressure",
+                    "Temperature",
+                    "Sample mass"
+                ],
+                options_ar: [
+                    "التركيز (Concentration)",
+                    "الضغط",
+                    "درجة الحرارة",
+                    "كتلة العينة"
+                ],
+                answer: 0,
+                explanation: "يربط قانون بير-لامبرت الامتصاصية (Absorbance) طردياً بتركيز المادة (Concentration)."
+            },
+            {
+                id: 37,
+                section: "Exam 2 - IR",
+                ref: "Chapter 4: Sampling in FTIR (Q37)",
+                q_en: "ATR-IR is preferred for:",
+                q_ar: "تُفضَّل تقنية ATR-IR لـ:",
+                options_en: [
+                    "Gases only",
+                    "Aqueous solutions and solids",
+                    "Emission samples",
+                    "Radioactive samples"
+                ],
+                options_ar: [
+                    "الغازات فقط",
+                    "المحاليل المائية والمواد الصلبة",
+                    "عينات الانبعاث",
+                    "العينات المشعة"
+                ],
+                answer: 1,
+                explanation: "تُفضَّل تقنية ATR للعينات الصلبة والسائلة والمحاليل لأنها تتطلب أقل قدر من تحضير العينة."
+            },
+            {
+                id: 38,
+                section: "Exam 2 - IR",
+                ref: "Chapter 4: Factors Affecting IR Frequencies (Q38)",
+                q_en: "Hydrogen bonding causes O-H stretching frequency to:",
+                q_ar: "تتسبب الرابطة الهيدروجينية في جعل تردد مط O-H:",
+                options_en: [
+                    "Increase",
+                    "Decrease and broaden",
+                    "Become sharper",
+                    "Disappear"
+                ],
+                options_ar: [
+                    "يزداد",
+                    "يقل وتصبح الحزمة عريضة",
+                    "يصبح أكثر حدة",
+                    "يختفي"
+                ],
+                answer: 1,
+                explanation: "تؤدي الرابطة الهيدروجينية إلى إضعاف رابطة O-H قليلاً مما يقلل ترددها (الرقم الموجي) ويجعل الحزمة عريضة (Broad)."
+            },
+            {
+                id: 39,
+                section: "Exam 2 - IR",
+                ref: "Chapter 4: IR Selection Rule (Q39)",
+                q_en: "IR inactive molecules are those that:",
+                q_ar: "الجزيئات غير النشطة في IR هي التي:",
+                options_en: [
+                    "Undergo no change in dipole moment",
+                    "Are polar",
+                    "Are heavy",
+                    "Are colored"
+                ],
+                options_ar: [
+                    "لا يحدث بها تغير في عزم ثنائي القطب",
+                    "تكون قطبية",
+                    "تكون ثقيلة",
+                    "تكون ملونة"
+                ],
+                answer: 0,
+                explanation: "الجزيئات أو الاهتزازات التي لا يصاحبها تغير في عزم ثنائي القطب (Dipole moment) تكون غير نشطة في IR."
+            },
+            {
+                id: 40,
+                section: "Exam 2 - IR",
+                ref: "Chapter 4: IR Radiation Sources (Q40)",
+                q_en: "The IR source typically used in mid-IR is:",
+                q_ar: "مصدر الأشعة تحت الحمراء المستخدم عادةً في منطقة Mid-IR هو:",
+                options_en: [
+                    "Tungsten lamp",
+                    "Globar (SiC)",
+                    "Mercury lamp",
+                    "Deuterium lamp"
+                ],
+                options_ar: [
+                    "لمبة التنجستن",
+                    "مصدر Globar (SiC)",
+                    "لمبة الزئبق",
+                    "لمبة الديوتيريوم"
+                ],
+                answer: 1,
+                explanation: "مصدر Globar المصنوع من كربيد السيليكون (SiC) هو المصدر الأكثر شيوعاً في منطقة Mid-IR."
+            },
 
-        function mountProExam(sourceQuestions, mountSelector = "#pro-exam-root") {
-            const questions = (sourceQuestions || []).map(normalizeQuestion);
-            if (!questions.length) return;
-
-            let root = document.querySelector(mountSelector);
-            if (!root) {
-                root = document.createElement("div");
-                root.id = mountSelector.replace(/^#/, "");
-                document.body.prepend(root);
+            // ================= Numerical MCQ Exam (7 Questions) =================
+            {
+                id: 41,
+                section: "Exam 2 - Numerical",
+                ref: "Chapter 1: Numerical Calibration (Q1)",
+                q_en: "A calibration curve for Cu by flame AAS gives:\nA = 0.002 + 0.010 C (where C = mg/L).\nIf a sample gives A = 0.122, the Cu concentration is:",
+                q_ar: "يعطي منحنى معايرة النحاس (Cu) باللهب:\nA = 0.002 + 0.010 C (حيث C بـ mg/L).\nإذا أعطت عينة A = 0.122، فإن تركيز النحاس هو:",
+                options_en: ["11.0 mg/L", "12.0 mg/L", "10.0 mg/L", "9.8 mg/L"],
+                options_ar: ["11.0 mg/L", "12.0 mg/L", "10.0 mg/L", "9.8 mg/L"],
+                answer: 1,
+                explanation: "بالتعويض في المعادلة: 0.122 = 0.002 + 0.010C ⇒ 0.120 = 0.010C ⇒ C = 12.0 mg/L."
+            },
+            {
+                id: 42,
+                section: "Exam 2 - Numerical",
+                ref: "Chapter 1: Dilution Factor (Q2)",
+                q_en: "A sample containing Pb is diluted 5-fold before AAS measurement.\nMeasured concentration = 0.80 mg/L.\nOriginal concentration = ?",
+                q_ar: "تم تخفيف عينة تحتوي على الرصاص (Pb) بمقدار 5 مرات قبل القياس بـ AAS.\nالتركيز المقاس = 0.80 mg/L.\nالتركيز الأصلي = ؟",
+                options_en: ["3.0 mg/L", "4.0 mg/L", "5.0 mg/L", "6.0 mg/L"],
+                options_ar: ["3.0 mg/L", "4.0 mg/L", "5.0 mg/L", "6.0 mg/L"],
+                answer: 1,
+                explanation: "التركيز الأصلي = التركيز المقاس × معامل التخفيف = 0.80 × 5 = 4.0 mg/L."
+            },
+            {
+                id: 43,
+                section: "Exam 2 - Numerical",
+                ref: "Chapter 1: Limit of Detection (LOD) (Q3)",
+                q_en: "A graphite furnace method yields a slope = 0.250 Abs/μg L⁻¹.\nDetection limit = 3σ / slope, σ = 0.001.",
+                q_ar: "تعطي طريقة فرن الجرافيت ميلاً (slope) = 0.250 Abs/μg L⁻¹.\nحد الكشف LOD = 3σ / slope، حيث σ = 0.001:",
+                options_en: ["0.008 μg/L", "0.012 μg/L", "0.020 μg/L", "0.015 μg/L"],
+                options_ar: ["0.008 μg/L", "0.012 μg/L", "0.020 μg/L", "0.015 μg/L"],
+                answer: 1,
+                explanation: "LOD = (3 × 0.001) / 0.250 = 0.003 / 0.250 = 0.012 μg/L."
+            },
+            {
+                id: 44,
+                section: "Exam 2 - Numerical",
+                ref: "Chapter 1: Signal Calculation (Q4)",
+                q_en: "Lamp current is increased from 5 mA to 10 mA.\nSignal increases by 40%.\nOriginal signal = 0.250 Abs.\nNew signal ≈ ?",
+                q_ar: "تمت زيادة تيار اللمبة من 5 mA إلى 10 mA.\nزادت الإشارة بنسبة 40%.\nالإشارة الأصلية = 0.250 Abs.\nالإشارة الجديدة ≈ ؟",
+                options_en: ["0.250", "0.300", "0.350", "0.400"],
+                options_ar: ["0.250", "0.300", "0.350", "0.400"],
+                answer: 2,
+                explanation: "الزيادة = 0.40 × 0.250 = 0.100، إذن الإشارة الجديدة = 0.250 + 0.100 = 0.350 Abs."
+            },
+            {
+                id: 45,
+                section: "Exam 2 - Numerical",
+                ref: "Chapter 1: Standard Addition (Q5)",
+                q_en: "A standard addition plot gives:\nAbs = 0.020 + 0.004 Cstd,\nand extrapolation gives x-intercept at −3.0 mg/L.\nSample concentration = ?",
+                q_ar: "يعطي منحنى الإضافة القياسية:\nAbs = 0.020 + 0.004 Cstd،\nوالتقاطع مع محور السينات (x-intercept) عند −3.0 mg/L.\nتركيز العينة = ؟",
+                options_en: ["0.5 mg/L", "2.0 mg/L", "3.0 mg/L", "4.0 mg/L"],
+                options_ar: ["0.5 mg/L", "2.0 mg/L", "3.0 mg/L", "4.0 mg/L"],
+                answer: 2,
+                explanation: "في طريقة الإضافة القياسية، تمثل القيمة المطلقة لتقاطع الخط مع محور السينات تركيز العينة: |−3.0| = 3.0 mg/L."
+            },
+            {
+                id: 46,
+                section: "Exam 2 - Numerical",
+                ref: "Chapter 1: Interference Correction (Q6)",
+                q_en: "AAS signal decreases by 25% due to chemical interference.\nIf measured signal = 0.80 Abs, the corrected value is:",
+                q_ar: "تنخفض إشارة AAS بنسبة 25% بسبب تداخل كيميائي.\nإذا كانت الإشارة المقاسة = 0.80 Abs، فإن القيمة المصححة هي:",
+                options_en: ["0.60", "0.80", "1.07", "1.20"],
+                options_ar: ["0.60", "0.80", "1.07", "1.20"],
+                answer: 2,
+                explanation: "بما أن الإشارة انخفضت بنسبة 25% فهي تمثل 75% من القيمة الحقيقية: 0.80 / 0.75 = 1.067 ≈ 1.07 Abs."
+            },
+            {
+                id: 47,
+                section: "Exam 2 - Numerical",
+                ref: "Chapter 1: Atomization Efficiency (Q7)",
+                q_en: "Atomization efficiency increases from 30% to 45%.\nIf original detected mass = 0.6 μg, new detected mass is:",
+                q_ar: "تزداد كفاءة التذرية من 30% إلى 45%.\nإذا كانت الكتلة المكتشفة الأصلية = 0.6 μg، فإن الكتلة الجديدة هي:",
+                options_en: ["0.75 μg", "0.90 μg", "1.0 μg", "1.2 μg"],
+                options_ar: ["0.75 μg", "0.90 μg", "1.0 μg", "1.2 μg"],
+                answer: 1,
+                explanation: "النسبة = 45 / 30 = 1.5، إذن الكتلة الجديدة = 0.6 × 1.5 = 0.90 μg."
             }
-            root.className = "exam-shell";
-            applyTheme(state.theme);
+        ];
 
-            function render() {
-                const q = questions[state.index];
-                if (!q) return;
+        // إنشاء الشريط الثابت أسفل الشاشة لو مش موجود
+        let bar = document.getElementById('bottomExamBar');
+        if (!bar) {
+            bar = document.createElement('div');
+            bar.id = 'bottomExamBar';
+            bar.style.cssText = 'position:fixed;bottom:0;left:0;right:0;background:rgba(255,255,255,.96);backdrop-filter:blur(8px);border-top:1px solid #e2e8f0;box-shadow:0 -4px 16px rgba(15,23,42,.08);padding:12px 16px;display:flex;justify-content:center;z-index:9999;';
+            document.body.appendChild(bar);
+        }
 
-                const chosen = state.answers[state.index];
-                const answered = chosen !== undefined;
-                const isFlagged = !!state.flagged[state.index];
-                const qArOpen = !!state.qTransOpen[state.index];
-                const expArOpen = !!state.expTransOpen[state.index];
+        let btn = document.getElementById('toggleExam2Btn');
+        if (!btn) {
+            btn = document.createElement('button');
+            btn.id = 'toggleExam2Btn';
+            btn.type = 'button';
+            btn.textContent = 'الاختبار الثاني';
+            btn.style.cssText = 'background:#0f172a;color:#fff;border:none;padding:11px 24px;border-radius:999px;font-weight:700;font-size:.95rem;cursor:pointer;box-shadow:0 4px 10px rgba(15,23,42,.18);';
+            bar.appendChild(btn);
+        }
 
-                const score = Object.entries(state.answers).reduce((acc, [k, v]) => {
-                    return acc + (questions[Number(k)]?.correctIndex === v ? 1 : 0);
-                }, 0);
+        function updateStatsBoxes(isExam2) {
+            const boxes = document.querySelectorAll('.info-box');
+            const isAr = typeof currentLang !== 'undefined' && currentLang === 'ar';
+            const values = isExam2
+                ? [
+                    ['47', isAr ? 'إجمالي الأسئلة' : 'Total Questions'],
+                    ['30', 'AAS / AES / AFS'],
+                    ['10', isAr ? 'الأشعة تحت الحمراء IR' : 'IR Spectroscopy'],
+                    ['7', isAr ? 'مسائل حسابية' : 'Numerical (AAS)']
+                ]
+                : [
+                    ['43', isAr ? 'إجمالي الأسئلة' : 'Total Questions'],
+                    ['22', isAr ? 'الميدتيرم (AAS)' : 'Mid Term (AAS)'],
+                    ['14', isAr ? 'الامتحان الثاني (AES)' : '2nd Exam (AES/ICP)'],
+                    ['7', isAr ? 'الامتحان الثالث (AFS)' : '3rd Exam (AFS)']
+                ];
 
-                root.innerHTML = `
-        <div class="exam-topbar">
-          <div>
-            <strong>Q ${state.index + 1} / ${questions.length}</strong>
-            <span style="margin-left:10px;color:var(--accent-primary)">${q.topic}</span>
-            <span style="margin-left:10px;color:var(--text-muted)">Score: ${score}</span>
-          </div>
-          <div style="display:flex;gap:8px;flex-wrap:wrap">
-            <button class="exam-btn" data-act="flag">${isFlagged ? "Flagged ★" : "Flag ☆"}</button>
-            <button class="exam-btn" data-act="theme">Theme: ${state.theme}</button>
-            <button class="exam-btn" data-act="reset">Reset</button>
-          </div>
-        </div>
-
-        <div class="exam-card">
-          <div style="display:flex;justify-content:space-between;gap:12px;align-items:flex-start">
-            <h2 style="margin:0;font-size:1.1rem;line-height:1.55">${q.qEn}</h2>
-            ${q.qAr ? `<button class="exam-btn exam-btn--accent" data-act="toggle-q-ar">${qArOpen ? "Hide AR" : "Translate Q"}</button>` : ""}
-          </div>
-
-          ${qArOpen && q.qAr ? `<div class="ar-box">${q.qAr}</div>` : ""}
-
-          <div style="margin-top:16px">
-            ${q.optionsEn.map((opt, i) => {
-                    let cls = "exam-option";
-                    if (answered) {
-                        if (i === q.correctIndex) cls += " is-correct";
-                        else if (i === chosen) cls += " is-wrong";
-                    }
-                    return `<button class="${cls}" data-opt="${i}" ${answered ? "disabled" : ""}>
-                <strong>${String.fromCharCode(65 + i)}.</strong> ${opt}
-              </button>`;
-                }).join("")}
-          </div>
-
-          ${answered ? `
-            <div class="feedback-panel">
-              <div style="display:flex;justify-content:space-between;align-items:center;gap:8px">
-                <strong style="color:${chosen === q.correctIndex ? "var(--ok)" : "var(--bad)"}">
-                  ${chosen === q.correctIndex ? "Correct Answer" : `Incorrect — Correct: ${String.fromCharCode(65 + q.correctIndex)}`}
-                </strong>
-                ${q.explainAr ? `<button class="exam-btn exam-btn--accent" data-act="toggle-exp-ar">${expArOpen ? "إخفاء الشرح" : "الشرح بالعربي"}</button>` : ""}
-              </div>
-              ${q.explainEn ? `<p style="margin:10px 0 0;line-height:1.6">${q.explainEn}</p>` : ""}
-              ${expArOpen && q.explainAr ? `<div class="ar-box">${q.explainAr}</div>` : ""}
-            </div>
-          ` : ""}
-
-          <div style="display:flex;justify-content:space-between;margin-top:18px">
-            <button class="exam-btn" data-act="prev" ${state.index === 0 ? "disabled" : ""}>← Prev</button>
-            <button class="exam-btn" data-act="next" ${state.index === questions.length - 1 ? "disabled" : ""}>Next →</button>
-          </div>
-        </div>
-
-        <div class="palette-grid">
-          ${questions.map((_, i) => {
-                    const ans = state.answers[i];
-                    const cls = [
-                        "palette-dot",
-                        i === state.index ? "is-current" : "",
-                        ans === undefined ? "" : (ans === questions[i].correctIndex ? "is-ok" : "is-bad"),
-                        state.flagged[i] ? "is-flagged" : ""
-                    ].join(" ");
-                    return `<button class="${cls}" data-goto="${i}">${i + 1}</button>`;
-                }).join("")}
-        </div>
-      `;
-
-                root.querySelectorAll("[data-opt]").forEach(btn => {
-                    btn.onclick = () => {
-                        state.answers[state.index] = Number(btn.dataset.opt);
-                        saveState();
-                        render();
-                    };
-                });
-
-                root.querySelectorAll("[data-goto]").forEach(btn => {
-                    btn.onclick = () => {
-                        state.index = Number(btn.dataset.goto);
-                        saveState();
-                        render();
-                    };
-                });
-
-                const act = (name, fn) => {
-                    const el = root.querySelector(`[data-act="${name}"]`);
-                    if (el) el.onclick = fn;
-                };
-
-                act("flag", () => { state.flagged[state.index] = !state.flagged[state.index]; saveState(); render(); });
-                act("theme", () => { applyTheme(THEMES[(THEMES.indexOf(state.theme) + 1) % THEMES.length]); render(); });
-                act("toggle-q-ar", () => { state.qTransOpen[state.index] = !state.qTransOpen[state.index]; saveState(); render(); });
-                act("toggle-exp-ar", () => { state.expTransOpen[state.index] = !state.expTransOpen[state.index]; saveState(); render(); });
-                act("prev", () => { state.index = Math.max(0, state.index - 1); saveState(); render(); });
-                act("next", () => { state.index = Math.min(questions.length - 1, state.index + 1); saveState(); render(); });
-                act("reset", () => {
-                    localStorage.removeItem(STORAGE_KEY);
-                    state.index = 0; state.answers = {}; state.flagged = {}; state.qTransOpen = {}; state.expTransOpen = {};
-                    render();
-                });
-            }
-
-            document.addEventListener("keydown", (e) => {
-                const q = questions[state.index];
-                if (!q) return;
-                if (["1", "2", "3", "4"].includes(e.key) && state.answers[state.index] === undefined) {
-                    const idx = Number(e.key) - 1;
-                    if (idx < q.optionsEn.length) {
-                        state.answers[state.index] = idx;
-                        saveState();
-                        render();
-                    }
-                } else if (e.key === "ArrowRight") {
-                    state.index = Math.min(questions.length - 1, state.index + 1);
-                    saveState();
-                    render();
-                } else if (e.key === "ArrowLeft") {
-                    state.index = Math.max(0, state.index - 1);
-                    saveState();
-                    render();
-                }
+            boxes.forEach((box, i) => {
+                if (!values[i]) return;
+                const strong = box.querySelector('strong');
+                const span = box.querySelector('span');
+                if (strong) strong.textContent = values[i][0];
+                if (span) span.textContent = values[i][1];
             });
-
-            render();
         }
 
-        const existingArray = window.questions || window.quizData || window.CHM_QUESTIONS;
-        if (Array.isArray(existingArray) && existingArray.length) {
-            mountProExam(existingArray);
-        } else {
-            window.mountProExam = mountProExam;
+        btn.addEventListener('click', function () {
+            activeExam = activeExam === 1 ? 2 : 1;
+            const isExam2 = activeExam === 2;
+            const isAr = typeof currentLang !== 'undefined' && currentLang === 'ar';
+
+            questionsData.length = 0;
+            (isExam2 ? exam2Questions : exam1Backup).forEach(q => questionsData.push(q));
+
+            if (typeof quizQuestions !== 'undefined') quizQuestions = questionsData.slice();
+            if (typeof currentIndex !== 'undefined') currentIndex = 0;
+            if (typeof userAnswers !== 'undefined') userAnswers = {};
+
+            document.getElementById('quizScreen')?.classList.add('hidden');
+            document.getElementById('resultScreen')?.classList.add('hidden');
+            const rev = document.getElementById('reviewContainer');
+            if (rev) rev.style.display = 'none';
+            document.getElementById('startScreen')?.classList.remove('hidden');
+
+            const title = document.getElementById('headerTitle');
+            const sub = document.getElementById('headerSubtitle');
+            const heading = document.getElementById('startHeading');
+            const desc = document.getElementById('startDesc');
+
+            if (title) {
+                title.textContent = isExam2
+                    ? (isAr ? 'CHM 3101 - الاختبار الثاني' : 'CHM 3101 - Second Exam')
+                    : (isAr ? 'CHM 3101 - اختبار تفاعلي' : 'CHM 3101 - Interactive Quiz');
+            }
+            if (sub) {
+                sub.textContent = isExam2
+                    ? (isAr ? 'AAS و AES و AFS و IR + المسائل الحسابية' : 'AAS, AES, AFS, IR & Numerical Problems')
+                    : (isAr ? 'الطرق الطيفية للتحليل (II)' : 'Spectrophotometric Methods of Analysis (II)');
+            }
+            if (heading) {
+                heading.textContent = isExam2
+                    ? (isAr ? 'بنك أسئلة الاختبار الثاني' : 'Second Exam Question Bank')
+                    : (isAr ? 'بنك أسئلة مقرر CHM 3101' : 'CHM 3101 Question Bank');
+            }
+            if (desc) {
+                desc.textContent = isExam2
+                    ? (isAr ? 'النسخة المحلولة والمشروحة (40 سؤالاً نظرياً + 7 مسائل حسابية)' : 'Solved & Explained Version (40 Theoretical MCQs + 7 Numerical MCQs)')
+                    : (isAr ? 'امتحان الميدتيرم، الامتحان الثاني، والامتحان الثالث (جميع الأسئلة الـ 43 من الملف بالإجابات والتفسيرات الصحيحة)' : 'Mid Term Exam, 2nd Exam & 3rd Exam (All 43 Questions from PDF with Verified Answers & Explanations)');
+            }
+
+            updateStatsBoxes(isExam2);
+            btn.textContent = isExam2 ? 'العودة للاختبار الأول' : 'الاختبار الثاني';
+            btn.style.background = isExam2 ? '#2563eb' : '#0f172a';
+            window.scrollTo({ top: 0, behavior: 'smooth' });
+        });
+    })();
+</script>
+<script>
+    (function () {
+        if (typeof questionsData === 'undefined') return;
+
+        const exam1Backup = questionsData.slice();
+        let activeExam = 1;
+
+        const exam2Questions = [
+            // ================= Section A: AAS (10 Questions) =================
+            {
+                id: 1,
+                section: "Exam 2 - AAS",
+                ref: "Chapter 1: AAS (Q1)",
+                q_en: "In AAS, atoms must be in the:",
+                q_ar: "في مطيافية الامتصاص الذري (AAS)، يجب أن تكون الذرات في:",
+                options_en: [
+                    "Ionized state",
+                    "Molecular state",
+                    "Ground state",
+                    "Excited state"
+                ],
+                options_ar: [
+                    "الحالة المتأينة",
+                    "الحالة الجزيئية",
+                    "الحالة الأرضية (Ground state)",
+                    "الحالة المثارة"
+                ],
+                answer: 2,
+                explanation: "يعتمد الامتصاص الذري (AAS) على امتصاص الذرات الحرة في الحالة الأرضية (Ground state) للأشعة المميزة للعنصر."
+            },
+            {
+                id: 2,
+                section: "Exam 2 - AAS",
+                ref: "Chapter 1: AAS Atomization (Q2)",
+                q_en: "The most commonly used atomizer in AAS is:",
+                q_ar: "وحدة التذرية الأكثر استخداماً في الامتصاص الذري (AAS) هي:",
+                options_en: [
+                    "ICP torch",
+                    "Flame burner",
+                    "Microwave cavity",
+                    "Hollow electrode discharge"
+                ],
+                options_ar: [
+                    "شعلة ICP",
+                    "موقد اللهب (Flame burner)",
+                    "تجويف الميكروويف",
+                    "تفريغ القطب المجوف"
+                ],
+                answer: 1,
+                explanation: "الموقد (Flame burner) هو وحدة التذرية الأكثر شيوعاً في أجهزة الامتصاص الذري الروتينية (FAAS)."
+            },
+            {
+                id: 3,
+                section: "Exam 2 - AAS",
+                ref: "Chapter 1: Radiation Sources (Q3)",
+                q_en: "Hollow cathode lamps emit:",
+                q_ar: "تبعث لمبات الكاثود المجوف (HCL):",
+                options_en: [
+                    "A continuum spectrum",
+                    "A line spectrum of the analyte",
+                    "A blackbody radiation spectrum",
+                    "UV broadband light"
+                ],
+                options_ar: [
+                    "طيفاً مستمراً",
+                    "طيفاً خطياً مميزاً للعنصر المحلل",
+                    "طيف إشعاع الجسم الأسود",
+                    "ضوء فوق بنفسجي عريض النطاق"
+                ],
+                answer: 1,
+                explanation: "تعد لمبة الكاثود المجوف (HCL) مصدراً خطياً يبعث طيفاً خطياً (Line spectrum) مميزاً للعنصر المراد قياسه."
+            },
+            {
+                id: 4,
+                section: "Exam 2 - AAS",
+                ref: "Chapter 1: Background Correction (Q4)",
+                q_en: "Background correction in AAS is used to compensate for:",
+                q_ar: "يُستخدم تصحيح الخلفية في AAS للتعويض عن:",
+                options_en: [
+                    "Spectral line broadening",
+                    "Molecular absorption and flame scattering",
+                    "Doppler shift",
+                    "Noise from the detector"
+                ],
+                options_ar: [
+                    "اتساع الخط الطيفي",
+                    "الامتصاص الجزيئي وتشتت اللهب",
+                    "إزاحة دوبلر",
+                    "ضوضاء الكاشف"
+                ],
+                answer: 1,
+                explanation: "يُستخدم تصحيح الخلفية لتعويض الامتصاص الجزيئي وتشتت الضوء (Scattering) الناتج عن اللهب ومصفوفة العينة."
+            },
+            {
+                id: 5,
+                section: "Exam 2 - AAS",
+                ref: "Chapter 1: FAAS vs. GFAAS (Q5)",
+                q_en: "Sensitivity in AAS is enhanced by:",
+                q_ar: "تزداد الحساسية في AAS عن طريق:",
+                options_en: [
+                    "Lowering the acetylene flow rate",
+                    "Increasing flame temperature",
+                    "Using a graphite furnace",
+                    "Reducing sample volume"
+                ],
+                options_ar: [
+                    "خفض تدفق الأسيتيلين",
+                    "زيادة درجة حرارة اللهب",
+                    "استخدام فرن الجرافيت (Graphite furnace)",
+                    "تقليل حجم العينة"
+                ],
+                answer: 2,
+                explanation: "فرن الجرافيت (GFAAS) يرفع الحساسية بشكل كبير لأن العينة كلها تُذرّى وتبقى الذرات في مسار الضوء لفترة أطول."
+            },
+            {
+                id: 6,
+                section: "Exam 2 - AAS",
+                ref: "Chapter 1: Flame Atomization (Q6)",
+                q_en: "Which flame is most commonly used for AAS?",
+                q_ar: "أي لهب هو الأكثر استخداماً في AAS؟",
+                options_en: [
+                    "Nitro-oxygen",
+                    "Acetylene-air",
+                    "Acetylene-nitrous oxide",
+                    "Hydrogen-air"
+                ],
+                options_ar: [
+                    "نيترو-أكسجين",
+                    "أسيتيلين-هواء (Acetylene-air)",
+                    "أسيتيلين-أكسيد النيتروز",
+                    "هيدروجين-هواء"
+                ],
+                answer: 1,
+                explanation: "لهب الأسيتيلين-الهواء (Air-acetylene) هو الأكثر استخداماً في FAAS لدرجة حرارته المناسبة (~2300°C) واستقراره وانخفاض تكلفته."
+            },
+            {
+                id: 7,
+                section: "Exam 2 - AAS",
+                ref: "Chapter 1: Interferences in FAAS (Q7)",
+                q_en: "Chemical interference in AAS can be minimized by:",
+                q_ar: "يمكن تقليل التداخل الكيميائي في AAS عن طريق:",
+                options_en: [
+                    "Adding releasing agents",
+                    "Changing detector",
+                    "Cooling the flame",
+                    "Decreasing lamp current"
+                ],
+                options_ar: [
+                    "إضافة عوامل محرّرة (Releasing agents)",
+                    "تغيير الكاشف",
+                    "تبريد اللهب",
+                    "تقليل تيار اللمبة"
+                ],
+                answer: 0,
+                explanation: "إضافة عوامل محرّرة (Releasing agents) أو عوامل واقية تتفاعل مع المتداخل وتحرر العنصر المراد قياسه."
+            },
+            {
+                id: 8,
+                section: "Exam 2 - AAS",
+                ref: "Chapter 1: GFAAS Furnace Program (Q8)",
+                q_en: "In graphite furnace AAS, the step responsible for removal of matrix components is:",
+                q_ar: "في فرن الجرافيت (GFAAS)، الخطوة المسؤولة عن إزالة مكونات المصفوفة هي:",
+                options_en: [
+                    "Ashing",
+                    "Atomization",
+                    "Drying",
+                    "Excitation"
+                ],
+                options_ar: [
+                    "الترميد (Ashing)",
+                    "التذرية",
+                    "التجفيف",
+                    "الإثارة"
+                ],
+                answer: 0,
+                explanation: "خطوة الترميد (Ashing / Pyrolysis) تزيل مكونات المصفوفة والمواد العضوية قبل مرحلة التذرية."
+            },
+            {
+                id: 9,
+                section: "Exam 2 - AAS",
+                ref: "Chapter 1: Background Correction (Q9)",
+                q_en: "Zeeman background correction uses:",
+                q_ar: "يستخدم تصحيح الخلفية بطريقة زيمان (Zeeman):",
+                options_en: [
+                    "Magnetic splitting of atomic lines",
+                    "Thermal conductivity",
+                    "Fluorescence emission",
+                    "Molecular absorption"
+                ],
+                options_ar: [
+                    "الفصل المغناطيسي للخطوط الذرية",
+                    "التوصيل الحراري",
+                    "انبعاث الفلورة",
+                    "الامتصاص الجزيئي"
+                ],
+                answer: 0,
+                explanation: "تعتمد طريقة زيمان على فصل الخطوط الذرية بواسطة مجال مغناطيسي (Magnetic splitting) للتمييز بين امتصاص العنصر والخلفية."
+            },
+            {
+                id: 10,
+                section: "Exam 2 - AAS",
+                ref: "Chapter 1: Applications of AAS (Q10)",
+                q_en: "AAS is generally best suited for measuring:",
+                q_ar: "تقنية AAS أنسب عموماً لقياس:",
+                options_en: [
+                    "High concentrations (>1000 ppm)",
+                    "Trace metals (ppb to ppm)",
+                    "Organic compounds",
+                    "Noble gases"
+                ],
+                options_ar: [
+                    "التركيزات العالية (>1000 ppm)",
+                    "الفلزات النزرة (ppb إلى ppm)",
+                    "المركبات العضوية",
+                    "الغازات النبيلة"
+                ],
+                answer: 1,
+                explanation: "تستخدم تقنية AAS بشكل رئيسي لتقدير العناصر والفلزات النزرة (Trace metals) بتركيزات تتراوح من ppb إلى ppm."
+            },
+
+            // ================= Section B: AES (10 Questions) =================
+            {
+                id: 11,
+                section: "Exam 2 - AES",
+                ref: "Chapter 2: AES Principle (Q11)",
+                q_en: "In AES, atoms emit radiation when they:",
+                q_ar: "في مطيافية الانبعاث الذري (AES)، تبعث الذرات إشعاعاً عندما:",
+                options_en: [
+                    "Are cooled",
+                    "Return to ground state from excited state",
+                    "Absorb UV light",
+                    "Undergo ionization"
+                ],
+                options_ar: [
+                    "تبرد",
+                    "تعود إلى الحالة الأرضية من الحالة المثارة",
+                    "تمتص أشعة UV",
+                    "تتعرض للتأين"
+                ],
+                answer: 1,
+                explanation: "ينبعث الإشعاع في AES عندما تعود الذرات المثارة من مستوى طاقة أعلى إلى الحالة الأرضية (Ground state)."
+            },
+            {
+                id: 12,
+                section: "Exam 2 - AES",
+                ref: "Chapter 2: ICP-AES (Q12)",
+                q_en: "The excitation source in ICP-AES is:",
+                q_ar: "مصدر الإثارة في جهاز ICP-AES هو:",
+                options_en: [
+                    "Flame",
+                    "Xenon lamp",
+                    "Plasma generated by argon",
+                    "Microwave cavity"
+                ],
+                options_ar: [
+                    "اللهب",
+                    "لمبة زينون",
+                    "بلازما متولدة من غاز الأرجون",
+                    "تجويف ميكروويف"
+                ],
+                answer: 2,
+                explanation: "يعتمد ICP-AES على بلازما متولدة من تأين غاز الأرجون بواسطة مجال تردد راديوي (RF)."
+            },
+            {
+                id: 13,
+                section: "Exam 2 - AES",
+                ref: "Chapter 2: ICP-AES (Q13)",
+                q_en: "ICP-AES provides high sensitivity because:",
+                q_ar: "يوفر ICP-AES حساسية عالية بسبب:",
+                options_en: [
+                    "Low plasma temperature",
+                    "High population of ionized atoms",
+                    "High excitation temperature (~8000 K)",
+                    "High pressure operation"
+                ],
+                options_ar: [
+                    "انخفاض حرارة البلازما",
+                    "ارتفاع عدد الذرات المتأينة",
+                    "ارتفاع درجة حرارة الإثارة (~8000 K)",
+                    "التشغيل تحت ضغط عالٍ"
+                ],
+                answer: 2,
+                explanation: "توفر بلازما الأرجون درجة حرارة إثارة عالية جداً (حوالي 6000–10000 K)، مما يعطي تذرية وإثارة ممتازة وحساسية عالية."
+            },
+            {
+                id: 14,
+                section: "Exam 2 - AES",
+                ref: "Chapter 2: Multi-elemental Analysis (Q14)",
+                q_en: "The main advantage of AES over AAS is:",
+                q_ar: "الميزة الرئيسية لـ AES مقارنة بـ AAS هي:",
+                options_en: [
+                    "Lower temperature",
+                    "Multi-element detection",
+                    "Less spectral interference",
+                    "Use of cheaper gases"
+                ],
+                options_ar: [
+                    "درجة حرارة أقل",
+                    "الكشف متعدد العناصر في وقت واحد",
+                    "تداخل طيفي أقل",
+                    "استخدام غازات أرخص"
+                ],
+                answer: 1,
+                explanation: "أهم ميزة في AES هي القدرة على تقدير عدة عناصر معاً في نفس الوقت (Multi-element detection)."
+            },
+            {
+                id: 15,
+                section: "Exam 2 - AES",
+                ref: "Chapter 1 & 2: Sample Introduction (Q15)",
+                q_en: "Nebulization converts the sample into:",
+                q_ar: "تحول عملية التبخير (Nebulization) العينة إلى:",
+                options_en: [
+                    "Plasma",
+                    "Molecular vapor",
+                    "Aerosol droplets",
+                    "Solid particulates"
+                ],
+                options_ar: [
+                    "بلازما",
+                    "بخار جزيئي",
+                    "قطيرات رذاذ دقيقة (Aerosol droplets)",
+                    "جسيمات صلبة"
+                ],
+                answer: 2,
+                explanation: "عملية الـ Nebulization تحول العينة السائلة إلى قطيرات رذاذ دقيقة (Aerosol droplets)."
+            },
+            {
+                id: 16,
+                section: "Exam 2 - AES",
+                ref: "Chapter 2: Interferences in AES (Q16)",
+                q_en: "Self-absorption in AES occurs when:",
+                q_ar: "يحدث الامتصاص الذاتي في AES عندما:",
+                options_en: [
+                    "Atoms reabsorb emitted photons",
+                    "Detector becomes saturated",
+                    "Plasma temperature increases",
+                    "Background rises"
+                ],
+                options_ar: [
+                    "تعيد الذرات امتصاص الفوتونات المنبعثة",
+                    "يتشبع الكاشف",
+                    "تزداد حرارة البلازما",
+                    "ترتفع الخلفية"
+                ],
+                answer: 0,
+                explanation: "يحدث الامتصاص الذاتي عندما تمتص الذرات غير المثارة جزءاً من الفوتونات المنبعثة من نفس العنصر."
+            },
+            {
+                id: 17,
+                section: "Exam 2 - AES",
+                ref: "Chapter 2: Spectral Line Broadening (Q17)",
+                q_en: "The emission line width in AES is mainly due to:",
+                q_ar: "يعود عرض خط الانبعاث في AES بشكل رئيسي إلى:",
+                options_en: [
+                    "Natural broadening",
+                    "Doppler broadening",
+                    "Pressure broadening",
+                    "All of the above"
+                ],
+                options_ar: [
+                    "الاتساع الطبيعي",
+                    "اتساع دوبلر (الحراري)",
+                    "اتساع الضغط (التصادمي)",
+                    "جميع ما سبق"
+                ],
+                answer: 3,
+                explanation: "يتحدد عرض خط الانبعاث نتيجة اجتماع الاتساع الطبيعي، واتساع دوبلر (الحراري)، واتساع الضغط (التصادمي)."
+            },
+            {
+                id: 18,
+                section: "Exam 2 - AES",
+                ref: "Chapter 2: Excitation Sources (Q18)",
+                q_en: "Which AES technique excites atoms using a DC arc or spark?",
+                q_ar: "أي تقنية AES تثير الذرات باستخدام قوس أو شرارة تيار مستمر؟",
+                options_en: [
+                    "Flame photometry",
+                    "ICP-AES",
+                    "Arc/spark emission",
+                    "Laser-induced breakdown spectroscopy"
+                ],
+                options_ar: [
+                    "مطيافية اللهب",
+                    "ICP-AES",
+                    "انبعاث القوس/الشرارة (Arc/spark emission)",
+                    "LIBS"
+                ],
+                answer: 2,
+                explanation: "تستخدم تقنية Arc/spark emission قوساً أو شرارة كهربائية لإثارة الذرات في العينات الصلبة غالباً."
+            },
+            {
+                id: 19,
+                section: "Exam 2 - AES",
+                ref: "Chapter 2: Calibration & Matrix Effects (Q19)",
+                q_en: "The matrix effect in AES can be minimized by:",
+                q_ar: "يمكن تقليل تأثير المصفوفة في AES عن طريق:",
+                options_en: [
+                    "Lowering plasma temperature",
+                    "Using internal standards",
+                    "Increasing flow rate",
+                    "Diluting plasma gas"
+                ],
+                options_ar: [
+                    "خفض حرارة البلازما",
+                    "استخدام المعايير الداخلية (Internal standards)",
+                    "زيادة معدل التدفق",
+                    "تخفيف غاز البلازما"
+                ],
+                answer: 1,
+                explanation: "استخدام المعيار الداخلي (Internal standard) يساعد على تعويض تداخلات المصفوفة وتقلبات الإدخال والجهاز."
+            },
+            {
+                id: 20,
+                section: "Exam 2 - AES",
+                ref: "Chapter 2: ICP-AES (Q20)",
+                q_en: "The main gas used in ICP-AES is:",
+                q_ar: "الغاز الأساسي المستخدم في ICP-AES هو:",
+                options_en: [
+                    "Helium",
+                    "Nitrogen",
+                    "Argon",
+                    "Oxygen"
+                ],
+                options_ar: [
+                    "الهيليوم",
+                    "النيتروجين",
+                    "الأرجون (Argon)",
+                    "الأكسجين"
+                ],
+                answer: 2,
+                explanation: "غاز الأرجون (Argon) هو الغاز الأساسي المستخدم لتكوين البلازما وحمل العينة وتبريد الشعلة في ICP-AES."
+            },
+
+            // ================= Section C: AFS (10 Questions) =================
+            {
+                id: 21,
+                section: "Exam 2 - AFS",
+                ref: "Chapter 3: AFS Principle (Q21)",
+                q_en: "AFS involves measurement of:",
+                q_ar: "تتضمن تقنية الفلورة الذرية (AFS) قياس:",
+                options_en: [
+                    "Emitted radiation after thermal excitation",
+                    "Absorption of radiation only",
+                    "Fluorescence after resonant excitation",
+                    "Scattering of light"
+                ],
+                options_ar: [
+                    "الإشعاع المنبعث بعد الإثارة الحرارية",
+                    "امتصاص الإشعاع فقط",
+                    "الفلورة بعد الإثارة الرنينية",
+                    "تشتت الضوء"
+                ],
+                answer: 2,
+                explanation: "تقيس AFS إشعاع الفلورة المنبعث من الذرات الغازية بعد إثارتها ضوئياً (Optical / resonant excitation)."
+            },
+            {
+                id: 22,
+                section: "Exam 2 - AFS",
+                ref: "Chapter 3: AFS Instrumentation (Q22)",
+                q_en: "Which light source is commonly used in AFS?",
+                q_ar: "أي مصدر ضوء يُستخدم عادةً في AFS؟",
+                options_en: [
+                    "Deuterium lamp",
+                    "Laser",
+                    "IR source",
+                    "Tungsten filament lamp"
+                ],
+                options_ar: [
+                    "لمبة الديوتيريوم",
+                    "الليزر (Laser)",
+                    "مصدر أشعة تحت حمراء",
+                    "لمبة فتيل التنجستن"
+                ],
+                answer: 1,
+                explanation: "يُستخدم الليزر (Laser) أو المصابيح عالية الشدة كمصدر إثارة في أجهزة AFS الحديثة مثل (LEAFS)."
+            },
+            {
+                id: 23,
+                section: "Exam 2 - AFS",
+                ref: "Chapter 3: Advantages of AFS (Q23)",
+                q_en: "AFS has higher sensitivity than AAS because:",
+                q_ar: "تتمتع AFS بحساسية أعلى من AAS لأن:",
+                options_en: [
+                    "Fluorescence is measured against a dark background",
+                    "Flame temperature is higher",
+                    "It uses continuum sources",
+                    "Lower atomization temperature"
+                ],
+                options_ar: [
+                    "الفلورة تُقاس ضد خلفية مظلمة",
+                    "حرارة اللهب أعلى",
+                    "تستخدم مصادر مستمرة",
+                    "درجة حرارة التذرية أقل"
+                ],
+                answer: 0,
+                explanation: "تقاس إشارة الفلورة عادة بزاوية 90° ضد خلفية مظلمة منخفضة، مما يمنح نسبة إشارة إلى ضوضاء عالية وحساسية أكبر."
+            },
+            {
+                id: 24,
+                section: "Exam 2 - AFS",
+                ref: "Chapter 3: AFS Principle (Q24)",
+                q_en: "In AFS, resonance fluorescence occurs when:",
+                q_ar: "في AFS، تحدث الفلورة الرنينية عندما:",
+                options_en: [
+                    "Emitted wavelength = absorbed wavelength",
+                    "Emission wavelength > absorption wavelength",
+                    "Emission wavelength < absorption wavelength",
+                    "No emission occurs"
+                ],
+                options_ar: [
+                    "الطول الموجي المنبعث = الطول الموجي الممتص",
+                    "الطول الموجي المنبعث > الممتص",
+                    "الطول الموجي المنبعث < الممتص",
+                    "لا يحدث انبعاث"
+                ],
+                answer: 0,
+                explanation: "تحدث الفلورة الرنينية (Resonance fluorescence) عندما يكون الطول الموجي للضوء المنبعث مساوياً للطول الموجي الممتص."
+            },
+            {
+                id: 25,
+                section: "Exam 2 - AFS",
+                ref: "Chapter 3: AFS Interferences (Q25)",
+                q_en: "Chemical interferences in AFS are:",
+                q_ar: "التداخلات الكيميائية في AFS تكون:",
+                options_en: [
+                    "More severe than in AAS",
+                    "Less severe because atoms are in ground states",
+                    "Eliminated completely",
+                    "Only from ionization"
+                ],
+                options_ar: [
+                    "أكثر حدة من AAS",
+                    "أقل حدة لأن الذرات في الحالة الأرضية",
+                    "مختفية تماماً",
+                    "ناتجة عن التأين فقط"
+                ],
+                answer: 1,
+                explanation: "تعد التداخلات أقل حدة نسبياً مقارنة بغيرها لأن الإثارة الضوئية انتقائية للعنصر وتُجرى في ظروف أبسط."
+            },
+            {
+                id: 26,
+                section: "Exam 2 - AFS",
+                ref: "Chapter 3: Sample Atomization in AFS (Q26)",
+                q_en: "Hydride generation AFS is suitable for:",
+                q_ar: "تقنية توليد الهيدريد (HG-AFS) مناسبة لـ:",
+                options_en: [
+                    "Alkali metals",
+                    "Transition metals",
+                    "Hydride-forming elements (As, Se, Sb)",
+                    "Noble gases"
+                ],
+                options_ar: [
+                    "الفلزات القلوية",
+                    "الفلزات الانتقالية",
+                    "العناصر المكونة للهيدريد (As, Se, Sb)",
+                    "الغازات النبيلة"
+                ],
+                answer: 2,
+                explanation: "توليد الهيدريد مناسب للعناصر المكونة لهيدريدات متطايرة مثل الزرنيخ (As) والسيلينيوم (Se) والأنتيمون (Sb)."
+            },
+            {
+                id: 27,
+                section: "Exam 2 - AFS",
+                ref: "Chapter 3: CVAFS (Q27)",
+                q_en: "Cold vapor AFS is used for:",
+                q_ar: "تُستخدم تقنية البخار البارد (CVAFS) لـ:",
+                options_en: [
+                    "Silver",
+                    "Arsenic",
+                    "Mercury",
+                    "Sodium"
+                ],
+                options_ar: [
+                    "الفضة",
+                    "الزرنيخ",
+                    "الزئبق (Mercury)",
+                    "الصوديوم"
+                ],
+                answer: 2,
+                explanation: "تقنية البخار البارد (CVAFS) مخصصة للزئبق (Hg) لأنه الفلز الوحيد ذو ضغط بخاري ملحوظ عند درجة حرارة الغرفة."
+            },
+            {
+                id: 28,
+                section: "Exam 2 - AFS",
+                ref: "Chapter 3: AFS Principle (Q28)",
+                q_en: "The fluorescence intensity is proportional to:",
+                q_ar: "تتناسب شدة الفلورة طردياً مع:",
+                options_en: [
+                    "Concentration of atoms in excited state",
+                    "Square of concentration",
+                    "Flame height",
+                    "Lamp power only"
+                ],
+                options_ar: [
+                    "تركيز الذرات في الحالة المثارة",
+                    "مربع التركيز",
+                    "ارتفاع اللهب",
+                    "قدرة اللمبة فقط"
+                ],
+                answer: 0,
+                explanation: "تتناسب شدة الفلورة المنبعثة طردياً مع تركيز الذرات في حالة الإثارة (ومع تركيز العنصر في المدى الخطي)."
+            },
+            {
+                id: 29,
+                section: "Exam 2 - AFS",
+                ref: "Chapter 3: AFS Interferences (Q29)",
+                q_en: "Quenching in AFS refers to:",
+                q_ar: "يشير مصطلح الإخماد (Quenching) في AFS إلى:",
+                options_en: [
+                    "Enhanced fluorescence",
+                    "Reduced fluorescence by collisions",
+                    "Increased atomization",
+                    "Increased noise"
+                ],
+                options_ar: [
+                    "زيادة الفلورة",
+                    "انخفاض الفلورة بسبب التصادمات",
+                    "زيادة التذرية",
+                    "زيادة الضوضاء"
+                ],
+                answer: 1,
+                explanation: "الإخماد (Quenching) هو انخفاض شدة الفلورة نتيجة فقدان الذرات المثارة لطاقتها بالتصادمات غير الإشعاعية."
+            },
+            {
+                id: 30,
+                section: "Exam 2 - AFS",
+                ref: "Chapter 3: AFS Detectors (Q30)",
+                q_en: "AFS detectors commonly include:",
+                q_ar: "تشمل كواشف AFS الشائعة:",
+                options_en: [
+                    "IR bolometers",
+                    "Photomultiplier tubes",
+                    "Charge amplifier",
+                    "Mass spectrometers"
+                ],
+                options_ar: [
+                    "بولومترات الأشعة تحت الحمراء",
+                    "أنابيب المضاعف الضوئي (PMT)",
+                    "مضخم شحنة",
+                    "مطياف الكتلة"
+                ],
+                answer: 1,
+                explanation: "أنبوب المضاعف الضوئي (PMT) هو الكاشف الأكثر استخداماً في AFS لحساسيته العالية جداً للأشعة فوق البنفسجية والمرئية."
+            },
+
+            // ================= Section D: IR (10 Questions) =================
+            {
+                id: 31,
+                section: "Exam 2 - IR",
+                ref: "Chapter 4: IR Principles (Q31)",
+                q_en: "IR spectroscopy is based on:",
+                q_ar: "تعتمد مطيافية الأشعة تحت الحمراء (IR) على:",
+                options_en: [
+                    "Electronic transitions",
+                    "Nuclear energy transitions",
+                    "Vibrational transitions",
+                    "Ionization"
+                ],
+                options_ar: [
+                    "الانتقالات الإلكترونية",
+                    "انتقالات الطاقة النووية",
+                    "الانتقالات الاهتزازية",
+                    "التأين"
+                ],
+                answer: 2,
+                explanation: "تعتمد مطيافية الأشعة تحت الحمراء (IR) على الانتقالات الاهتزازية والدورانية في الروابط التساهمية للجزيئات."
+            },
+            {
+                id: 32,
+                section: "Exam 2 - IR",
+                ref: "Chapter 4: IR Spectrum Regions (Q32)",
+                q_en: "Which region is considered the fingerprint region?",
+                q_ar: "أي منطقة تُعد منطقة البصمة (Fingerprint region)؟",
+                options_en: [
+                    "4000–2500 cm⁻¹",
+                    "1400–400 cm⁻¹",
+                    "10,000–8000 cm⁻¹",
+                    "100–10 cm⁻¹"
+                ],
+                options_ar: [
+                    "4000–2500 cm⁻¹",
+                    "1400–400 cm⁻¹",
+                    "10,000–8000 cm⁻¹",
+                    "100–10 cm⁻¹"
+                ],
+                answer: 1,
+                explanation: "تُعرف المنطقة من 1400 إلى 400 cm⁻¹ تقريباً بمنطقة البصمة الجزيئية (Fingerprint region)."
+            },
+            {
+                id: 33,
+                section: "Exam 2 - IR",
+                ref: "Chapter 4: Qualitative Analysis in IR (Q33)",
+                q_en: "The group frequency region typically shows:",
+                q_ar: "تُظهر منطقة ترددات المجموعات الوظيفية عادةً:",
+                options_en: [
+                    "C-H, O-H, N-H stretching",
+                    "Complex bending vibrations",
+                    "Stereochemical information",
+                    "Rotational transitions"
+                ],
+                options_ar: [
+                    "اهتزازات مط روابط C-H, O-H, N-H",
+                    "اهتزازات انحناء معقدة",
+                    "معلومات فراغية",
+                    "انتقالات دورانية"
+                ],
+                answer: 0,
+                explanation: "تظهر منطقة ترددات المجموعات الوظيفية اهتزازات المط المميزة للروابط مثل O-H وN-H وC-H وC=O."
+            },
+            {
+                id: 34,
+                section: "Exam 2 - IR",
+                ref: "Chapter 4: FTIR Instrumentation (Q34)",
+                q_en: "FTIR uses:",
+                q_ar: "يستخدم جهاز FTIR:",
+                options_en: [
+                    "Monochromator",
+                    "Interferometer",
+                    "Flame source",
+                    "Magnetic field"
+                ],
+                options_ar: [
+                    "مونوكروماتور",
+                    "مقياس التداخل (Interferometer)",
+                    "مصدر لهب",
+                    "مجال مغناطيسي"
+                ],
+                answer: 1,
+                explanation: "يستخدم جهاز FTIR مقياس التداخل (Michelson Interferometer) بدلاً من المونوكروماتور التقليدي."
+            },
+            {
+                id: 35,
+                section: "Exam 2 - IR",
+                ref: "Chapter 4: FTIR Interferogram (Q35)",
+                q_en: "The interferogram is a plot of:",
+                q_ar: "مخطط التداخل (Interferogram) هو رسم بياني يوضح:",
+                options_en: [
+                    "Absorbance vs frequency",
+                    "Intensity vs frequency",
+                    "Intensity vs optical path difference",
+                    "Energy vs time"
+                ],
+                options_ar: [
+                    "الامتصاصية مقابل التردد",
+                    "الشدة مقابل التردد",
+                    "الشدة مقابل فرق المسار البصري",
+                    "الطاقة مقابل الزمن"
+                ],
+                answer: 2,
+                explanation: "الـ Interferogram هو رسم بياني يوضح شدة الضوء المتداخل مقابل فرق المسار البصري (Optical path difference)."
+            },
+            {
+                id: 36,
+                section: "Exam 2 - IR",
+                ref: "Chapter 4: Quantitative IR (Q36)",
+                q_en: "Beer-Lambert law in IR relates absorbance to:",
+                q_ar: "يربط قانون بير-لامبرت في IR الامتصاصية بـ:",
+                options_en: [
+                    "Concentration",
+                    "Pressure",
+                    "Temperature",
+                    "Sample mass"
+                ],
+                options_ar: [
+                    "التركيز (Concentration)",
+                    "الضغط",
+                    "درجة الحرارة",
+                    "كتلة العينة"
+                ],
+                answer: 0,
+                explanation: "يربط قانون بير-لامبرت الامتصاصية (Absorbance) طردياً بتركيز المادة (Concentration)."
+            },
+            {
+                id: 37,
+                section: "Exam 2 - IR",
+                ref: "Chapter 4: Sampling in FTIR (Q37)",
+                q_en: "ATR-IR is preferred for:",
+                q_ar: "تُفضَّل تقنية ATR-IR لـ:",
+                options_en: [
+                    "Gases only",
+                    "Aqueous solutions and solids",
+                    "Emission samples",
+                    "Radioactive samples"
+                ],
+                options_ar: [
+                    "الغازات فقط",
+                    "المحاليل المائية والمواد الصلبة",
+                    "عينات الانبعاث",
+                    "العينات المشعة"
+                ],
+                answer: 1,
+                explanation: "تُفضَّل تقنية ATR للعينات الصلبة والسائلة والمحاليل لأنها تتطلب أقل قدر من تحضير العينة."
+            },
+            {
+                id: 38,
+                section: "Exam 2 - IR",
+                ref: "Chapter 4: Factors Affecting IR Frequencies (Q38)",
+                q_en: "Hydrogen bonding causes O-H stretching frequency to:",
+                q_ar: "تتسبب الرابطة الهيدروجينية في جعل تردد مط O-H:",
+                options_en: [
+                    "Increase",
+                    "Decrease and broaden",
+                    "Become sharper",
+                    "Disappear"
+                ],
+                options_ar: [
+                    "يزداد",
+                    "يقل وتصبح الحزمة عريضة",
+                    "يصبح أكثر حدة",
+                    "يختفي"
+                ],
+                answer: 1,
+                explanation: "تؤدي الرابطة الهيدروجينية إلى إضعاف رابطة O-H قليلاً مما يقلل ترددها (الرقم الموجي) ويجعل الحزمة عريضة (Broad)."
+            },
+            {
+                id: 39,
+                section: "Exam 2 - IR",
+                ref: "Chapter 4: IR Selection Rule (Q39)",
+                q_en: "IR inactive molecules are those that:",
+                q_ar: "الجزيئات غير النشطة في IR هي التي:",
+                options_en: [
+                    "Undergo no change in dipole moment",
+                    "Are polar",
+                    "Are heavy",
+                    "Are colored"
+                ],
+                options_ar: [
+                    "لا يحدث بها تغير في عزم ثنائي القطب",
+                    "تكون قطبية",
+                    "تكون ثقيلة",
+                    "تكون ملونة"
+                ],
+                answer: 0,
+                explanation: "الجزيئات أو الاهتزازات التي لا يصاحبها تغير في عزم ثنائي القطب (Dipole moment) تكون غير نشطة في IR."
+            },
+            {
+                id: 40,
+                section: "Exam 2 - IR",
+                ref: "Chapter 4: IR Radiation Sources (Q40)",
+                q_en: "The IR source typically used in mid-IR is:",
+                q_ar: "مصدر الأشعة تحت الحمراء المستخدم عادةً في منطقة Mid-IR هو:",
+                options_en: [
+                    "Tungsten lamp",
+                    "Globar (SiC)",
+                    "Mercury lamp",
+                    "Deuterium lamp"
+                ],
+                options_ar: [
+                    "لمبة التنجستن",
+                    "مصدر Globar (SiC)",
+                    "لمبة الزئبق",
+                    "لمبة الديوتيريوم"
+                ],
+                answer: 1,
+                explanation: "مصدر Globar المصنوع من كربيد السيليكون (SiC) هو المصدر الأكثر شيوعاً في منطقة Mid-IR."
+            },
+
+            // ================= Numerical MCQ Exam (7 Questions) =================
+            {
+                id: 41,
+                section: "Exam 2 - Numerical",
+                ref: "Chapter 1: Numerical Calibration (Q1)",
+                q_en: "A calibration curve for Cu by flame AAS gives:\nA = 0.002 + 0.010 C (where C = mg/L).\nIf a sample gives A = 0.122, the Cu concentration is:",
+                q_ar: "يعطي منحنى معايرة النحاس (Cu) باللهب:\nA = 0.002 + 0.010 C (حيث C بـ mg/L).\nإذا أعطت عينة A = 0.122، فإن تركيز النحاس هو:",
+                options_en: ["11.0 mg/L", "12.0 mg/L", "10.0 mg/L", "9.8 mg/L"],
+                options_ar: ["11.0 mg/L", "12.0 mg/L", "10.0 mg/L", "9.8 mg/L"],
+                answer: 1,
+                explanation: "بالتعويض في المعادلة: 0.122 = 0.002 + 0.010C ⇒ 0.120 = 0.010C ⇒ C = 12.0 mg/L."
+            },
+            {
+                id: 42,
+                section: "Exam 2 - Numerical",
+                ref: "Chapter 1: Dilution Factor (Q2)",
+                q_en: "A sample containing Pb is diluted 5-fold before AAS measurement.\nMeasured concentration = 0.80 mg/L.\nOriginal concentration = ?",
+                q_ar: "تم تخفيف عينة تحتوي على الرصاص (Pb) بمقدار 5 مرات قبل القياس بـ AAS.\nالتركيز المقاس = 0.80 mg/L.\nالتركيز الأصلي = ؟",
+                options_en: ["3.0 mg/L", "4.0 mg/L", "5.0 mg/L", "6.0 mg/L"],
+                options_ar: ["3.0 mg/L", "4.0 mg/L", "5.0 mg/L", "6.0 mg/L"],
+                answer: 1,
+                explanation: "التركيز الأصلي = التركيز المقاس × معامل التخفيف = 0.80 × 5 = 4.0 mg/L."
+            },
+            {
+                id: 43,
+                section: "Exam 2 - Numerical",
+                ref: "Chapter 1: Limit of Detection (LOD) (Q3)",
+                q_en: "A graphite furnace method yields a slope = 0.250 Abs/μg L⁻¹.\nDetection limit = 3σ / slope, σ = 0.001.",
+                q_ar: "تعطي طريقة فرن الجرافيت ميلاً (slope) = 0.250 Abs/μg L⁻¹.\nحد الكشف LOD = 3σ / slope، حيث σ = 0.001:",
+                options_en: ["0.008 μg/L", "0.012 μg/L", "0.020 μg/L", "0.015 μg/L"],
+                options_ar: ["0.008 μg/L", "0.012 μg/L", "0.020 μg/L", "0.015 μg/L"],
+                answer: 1,
+                explanation: "LOD = (3 × 0.001) / 0.250 = 0.003 / 0.250 = 0.012 μg/L."
+            },
+            {
+                id: 44,
+                section: "Exam 2 - Numerical",
+                ref: "Chapter 1: Signal Calculation (Q4)",
+                q_en: "Lamp current is increased from 5 mA to 10 mA.\nSignal increases by 40%.\nOriginal signal = 0.250 Abs.\nNew signal ≈ ?",
+                q_ar: "تمت زيادة تيار اللمبة من 5 mA إلى 10 mA.\nزادت الإشارة بنسبة 40%.\nالإشارة الأصلية = 0.250 Abs.\nالإشارة الجديدة ≈ ؟",
+                options_en: ["0.250", "0.300", "0.350", "0.400"],
+                options_ar: ["0.250", "0.300", "0.350", "0.400"],
+                answer: 2,
+                explanation: "الزيادة = 0.40 × 0.250 = 0.100، إذن الإشارة الجديدة = 0.250 + 0.100 = 0.350 Abs."
+            },
+            {
+                id: 45,
+                section: "Exam 2 - Numerical",
+                ref: "Chapter 1: Standard Addition (Q5)",
+                q_en: "A standard addition plot gives:\nAbs = 0.020 + 0.004 Cstd,\nand extrapolation gives x-intercept at −3.0 mg/L.\nSample concentration = ?",
+                q_ar: "يعطي منحنى الإضافة القياسية:\nAbs = 0.020 + 0.004 Cstd،\nوالتقاطع مع محور السينات (x-intercept) عند −3.0 mg/L.\nتركيز العينة = ؟",
+                options_en: ["0.5 mg/L", "2.0 mg/L", "3.0 mg/L", "4.0 mg/L"],
+                options_ar: ["0.5 mg/L", "2.0 mg/L", "3.0 mg/L", "4.0 mg/L"],
+                answer: 2,
+                explanation: "في طريقة الإضافة القياسية، تمثل القيمة المطلقة لتقاطع الخط مع محور السينات تركيز العينة: |−3.0| = 3.0 mg/L."
+            },
+            {
+                id: 46,
+                section: "Exam 2 - Numerical",
+                ref: "Chapter 1: Interference Correction (Q6)",
+                q_en: "AAS signal decreases by 25% due to chemical interference.\nIf measured signal = 0.80 Abs, the corrected value is:",
+                q_ar: "تنخفض إشارة AAS بنسبة 25% بسبب تداخل كيميائي.\nإذا كانت الإشارة المقاسة = 0.80 Abs، فإن القيمة المصححة هي:",
+                options_en: ["0.60", "0.80", "1.07", "1.20"],
+                options_ar: ["0.60", "0.80", "1.07", "1.20"],
+                answer: 2,
+                explanation: "بما أن الإشارة انخفضت بنسبة 25% فهي تمثل 75% من القيمة الحقيقية: 0.80 / 0.75 = 1.067 ≈ 1.07 Abs."
+            },
+            {
+                id: 47,
+                section: "Exam 2 - Numerical",
+                ref: "Chapter 1: Atomization Efficiency (Q7)",
+                q_en: "Atomization efficiency increases from 30% to 45%.\nIf original detected mass = 0.6 μg, new detected mass is:",
+                q_ar: "تزداد كفاءة التذرية من 30% إلى 45%.\nإذا كانت الكتلة المكتشفة الأصلية = 0.6 μg، فإن الكتلة الجديدة هي:",
+                options_en: ["0.75 μg", "0.90 μg", "1.0 μg", "1.2 μg"],
+                options_ar: ["0.75 μg", "0.90 μg", "1.0 μg", "1.2 μg"],
+                answer: 1,
+                explanation: "النسبة = 45 / 30 = 1.5، إذن الكتلة الجديدة = 0.6 × 1.5 = 0.90 μg."
+            }
+        ];
+
+        // إنشاء الشريط الثابت أسفل الشاشة لو مش موجود
+        let bar = document.getElementById('bottomExamBar');
+        if (!bar) {
+            bar = document.createElement('div');
+            bar.id = 'bottomExamBar';
+            bar.style.cssText = 'position:fixed;bottom:0;left:0;right:0;background:rgba(255,255,255,.96);backdrop-filter:blur(8px);border-top:1px solid #e2e8f0;box-shadow:0 -4px 16px rgba(15,23,42,.08);padding:12px 16px;display:flex;justify-content:center;z-index:9999;';
+            document.body.appendChild(bar);
         }
+
+        let btn = document.getElementById('toggleExam2Btn');
+        if (!btn) {
+            btn = document.createElement('button');
+            btn.id = 'toggleExam2Btn';
+            btn.type = 'button';
+            btn.textContent = 'الاختبار الثاني';
+            btn.style.cssText = 'background:#0f172a;color:#fff;border:none;padding:11px 24px;border-radius:999px;font-weight:700;font-size:.95rem;cursor:pointer;box-shadow:0 4px 10px rgba(15,23,42,.18);';
+            bar.appendChild(btn);
+        }
+
+        function updateStatsBoxes(isExam2) {
+            const boxes = document.querySelectorAll('.info-box');
+            const isAr = typeof currentLang !== 'undefined' && currentLang === 'ar';
+            const values = isExam2
+                ? [
+                    ['47', isAr ? 'إجمالي الأسئلة' : 'Total Questions'],
+                    ['30', 'AAS / AES / AFS'],
+                    ['10', isAr ? 'الأشعة تحت الحمراء IR' : 'IR Spectroscopy'],
+                    ['7', isAr ? 'مسائل حسابية' : 'Numerical (AAS)']
+                ]
+                : [
+                    ['43', isAr ? 'إجمالي الأسئلة' : 'Total Questions'],
+                    ['22', isAr ? 'الميدتيرم (AAS)' : 'Mid Term (AAS)'],
+                    ['14', isAr ? 'الامتحان الثاني (AES)' : '2nd Exam (AES/ICP)'],
+                    ['7', isAr ? 'الامتحان الثالث (AFS)' : '3rd Exam (AFS)']
+                ];
+
+            boxes.forEach((box, i) => {
+                if (!values[i]) return;
+                const strong = box.querySelector('strong');
+                const span = box.querySelector('span');
+                if (strong) strong.textContent = values[i][0];
+                if (span) span.textContent = values[i][1];
+            });
+        }
+
+        btn.addEventListener('click', function () {
+            activeExam = activeExam === 1 ? 2 : 1;
+            const isExam2 = activeExam === 2;
+            const isAr = typeof currentLang !== 'undefined' && currentLang === 'ar';
+
+            questionsData.length = 0;
+            (isExam2 ? exam2Questions : exam1Backup).forEach(q => questionsData.push(q));
+
+            if (typeof quizQuestions !== 'undefined') quizQuestions = questionsData.slice();
+            if (typeof currentIndex !== 'undefined') currentIndex = 0;
+            if (typeof userAnswers !== 'undefined') userAnswers = {};
+
+            document.getElementById('quizScreen')?.classList.add('hidden');
+            document.getElementById('resultScreen')?.classList.add('hidden');
+            const rev = document.getElementById('reviewContainer');
+            if (rev) rev.style.display = 'none';
+            document.getElementById('startScreen')?.classList.remove('hidden');
+
+            const title = document.getElementById('headerTitle');
+            const sub = document.getElementById('headerSubtitle');
+            const heading = document.getElementById('startHeading');
+            const desc = document.getElementById('startDesc');
+
+            if (title) {
+                title.textContent = isExam2
+                    ? (isAr ? 'CHM 3101 - الاختبار الثاني' : 'CHM 3101 - Second Exam')
+                    : (isAr ? 'CHM 3101 - اختبار تفاعلي' : 'CHM 3101 - Interactive Quiz');
+            }
+            if (sub) {
+                sub.textContent = isExam2
+                    ? (isAr ? 'AAS و AES و AFS و IR + المسائل الحسابية' : 'AAS, AES, AFS, IR & Numerical Problems')
+                    : (isAr ? 'الطرق الطيفية للتحليل (II)' : 'Spectrophotometric Methods of Analysis (II)');
+            }
+            if (heading) {
+                heading.textContent = isExam2
+                    ? (isAr ? 'بنك أسئلة الاختبار الثاني' : 'Second Exam Question Bank')
+                    : (isAr ? 'بنك أسئلة مقرر CHM 3101' : 'CHM 3101 Question Bank');
+            }
+            if (desc) {
+                desc.textContent = isExam2
+                    ? (isAr ? 'النسخة المحلولة والمشروحة (40 سؤالاً نظرياً + 7 مسائل حسابية)' : 'Solved & Explained Version (40 Theoretical MCQs + 7 Numerical MCQs)')
+                    : (isAr ? 'امتحان الميدتيرم، الامتحان الثاني، والامتحان الثالث (جميع الأسئلة الـ 43 من الملف بالإجابات والتفسيرات الصحيحة)' : 'Mid Term Exam, 2nd Exam & 3rd Exam (All 43 Questions from PDF with Verified Answers & Explanations)');
+            }
+
+            updateStatsBoxes(isExam2);
+            btn.textContent = isExam2 ? 'العودة للاختبار الأول' : 'الاختبار الثاني';
+            btn.style.background = isExam2 ? '#2563eb' : '#0f172a';
+            window.scrollTo({ top: 0, behavior: 'smooth' });
+        });
+    })();
+</script>
+<script>
+    (function () {
+        const KEY = 'chm3101_theme_mode';
+
+        const style = document.createElement('style');
+        style.id = 'forceDarkTheme';
+        style.textContent = `
+    html[data-theme="dark"],
+    html[data-theme="dark"] body {
+      background: #0b1120 !important;
+      color: #f1f5f9 !important;
+    }
+    html[data-theme="dark"] .container {
+      background: #111827 !important;
+      border-color: #1e293b !important;
+      box-shadow: 0 24px 60px -15px rgba(0,0,0,.65) !important;
+    }
+    html[data-theme="dark"] .header {
+      background: linear-gradient(135deg, #1d4ed8 0%, #0f172a 100%) !important;
+      color: #fff !important;
+    }
+    html[data-theme="dark"] .start-screen h2,
+    html[data-theme="dark"] .question-text,
+    html[data-theme="dark"] .review-item {
+      color: #f1f5f9 !important;
+    }
+    html[data-theme="dark"] .start-screen p,
+    html[data-theme="dark"] .question-meta,
+    html[data-theme="dark"] .top-bar {
+      color: #94a3b8 !important;
+    }
+    html[data-theme="dark"] .info-box,
+    html[data-theme="dark"] .explanation-box,
+    html[data-theme="dark"] .review-item {
+      background: #0f172a !important;
+      border-color: #1e293b !important;
+    }
+    html[data-theme="dark"] .option-btn {
+      background: #0f172a !important;
+      border-color: #1e293b !important;
+      color: #e2e8f0 !important;
+    }
+    html[data-theme="dark"] .option-btn:hover:not(:disabled) {
+      background: #172554 !important;
+      border-color: #3b82f6 !important;
+    }
+    html[data-theme="dark"] .option-letter {
+      background: #1e293b !important;
+      border-color: #334155 !important;
+      color: #cbd5e1 !important;
+    }
+    html[data-theme="dark"] .btn-secondary {
+      background: #1e293b !important;
+      color: #f1f5f9 !important;
+    }
+    html[data-theme="dark"] #bottomExamBar {
+      background: rgba(15, 23, 42, 0.96) !important;
+      border-top-color: #1e293b !important;
+    }
+    #themeToggleBtn {
+      background: rgba(255,255,255,.18);
+      color: #fff;
+      border: 1px solid rgba(255,255,255,.4);
+      padding: 8px 13px;
+      border-radius: 8px;
+      cursor: pointer;
+      font-size: .88rem;
+      font-weight: 700;
+    }
+  `;
+        document.head.appendChild(style);
+
+        function setMode(mode) {
+            document.documentElement.setAttribute('data-theme', mode);
+            try { localStorage.setItem(KEY, mode); } catch (_) { }
+            const b = document.getElementById('themeToggleBtn');
+            if (b) b.textContent = mode === 'dark' ? '☀️ Light' : '🌙 Dark';
+        }
+
+        function ensureButton() {
+            const header = document.querySelector('.header');
+            if (!header || document.getElementById('themeToggleBtn')) return;
+            const b = document.createElement('button');
+            b.id = 'themeToggleBtn';
+            b.type = 'button';
+            b.onclick = () => setMode(document.documentElement.getAttribute('data-theme') === 'dark' ? 'light' : 'dark');
+            const langBtn = document.getElementById('langToggle');
+            (langBtn && langBtn.parentNode === header ? langBtn.insertAdjacentElement('afterend', b) : header.appendChild(b));
+            setMode(document.documentElement.getAttribute('data-theme') || 'dark');
+        }
+
+        let saved = 'dark';
+        try { saved = localStorage.getItem(KEY) || 'dark'; } catch (_) { }
+        setMode(saved);
+        ensureButton();
+        setTimeout(ensureButton, 300);
+    })();
+</script>
+<script>
+    (function () {
+        const style = document.createElement('style');
+        style.id = 'fixExplanationDarkContrast';
+        style.textContent = `
+    html, html[data-theme="dark"], body {
+      --exp-bg: #1e293b;
+      --exp-border: #38bdf8;
+      --exp-text: #f8fafc;
+      --exp-label: #7dd3fc;
+    }
+
+    .explanation-box,
+    .instant-feedback-box .explanation-box,
+    .review-item .explanation-box {
+      background: #1e293b !important;
+      background-color: #1e293b !important;
+      color: #f8fafc !important;
+      border: 1px solid #38bdf8 !important;
+      border-right: 4px solid #38bdf8 !important;
+      font-size: 1rem !important;
+      line-height: 1.75 !important;
+      opacity: 1 !important;
+    }
+
+    .explanation-box strong,
+    .explanation-box b {
+      color: #7dd3fc !important;
+      font-weight: 700 !important;
+    }
+
+    .instant-feedback-box.is-correct,
+    .instant-feedback-box.is-wrong {
+      background: #0f172a !important;
+      border-color: #334155 !important;
+    }
+
+    .instant-feedback-box.is-correct .instant-feedback-title {
+      color: #4ade80 !important;
+    }
+
+    .instant-feedback-box.is-wrong .instant-feedback-title {
+      color: #f87171 !important;
+    }
+
+    html[data-theme="light"] .explanation-box {
+      background: #f1f5f9 !important;
+      color: #0f172a !important;
+      border-color: #cbd5e1 !important;
+      border-right-color: #2563eb !important;
+    }
+
+    html[data-theme="light"] .explanation-box strong,
+    html[data-theme="light"] .explanation-box b {
+      color: #1d4ed8 !important;
+    }
+  `;
+        document.head.appendChild(style);
     })();
 </script>
 
