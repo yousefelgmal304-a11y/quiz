@@ -4342,132 +4342,122 @@
         syncVisibility();
     })();
 </script>
-<script>
+<script id="darkModeFinalFeedback">
     (function () {
-        // 1) CSS قوي للدارك مود (أخضر صح / أحمر غلط / تمييز الصح دايماً بعد الإجابة)
-        const id = 'darkAnswerFeedbackFix';
-        document.getElementById(id)?.remove();
+        const STYLE_ID = 'darkModeFinalFeedbackStyle';
+        document.getElementById(STYLE_ID)?.remove();
 
         const style = document.createElement('style');
-        style.id = id;
+        style.id = STYLE_ID;
         style.textContent = `
-    html[data-theme="dark"] .option-btn.correct,
-    html[data-theme="dark"] .option-btn.is-correct,
-    html[data-theme="dark"] .option-btn.instant-correct,
-    html[data-theme="dark"] .option-btn[data-correct="true"],
-    html[data-theme="dark"] .review-opt.correct,
-    html[data-theme="dark"] .review-opt.correct-ans,
-    html[data-theme="dark"] .opt-correct,
-    html[data-theme="dark"] .correct-option,
-    body.dark .option-btn.correct,
-    body.dark .option-btn.instant-correct,
-    body.dark-mode .option-btn.correct,
-    body.dark-mode .option-btn.instant-correct {
-      background: rgba(34, 197, 94, 0.22) !important;
-      background-color: rgba(34, 197, 94, 0.22) !important;
+    :is(html[data-theme="dark"], html.dark, body.dark, body.dark-mode, [data-theme="dark"]) .option-btn.dm-correct,
+    :is(html[data-theme="dark"], html.dark, body.dark, body.dark-mode, [data-theme="dark"]) .option-btn.dm-correct:hover {
+      background: rgba(34, 197, 94, 0.28) !important;
+      background-color: rgba(34, 197, 94, 0.28) !important;
       border: 2px solid #22c55e !important;
       color: #dcfce7 !important;
-      box-shadow: 0 0 0 2px rgba(34, 197, 94, 0.25), 0 8px 20px rgba(22, 163, 74, 0.2) !important;
-      opacity: 1 !important;
+      box-shadow: 0 0 0 2px rgba(34, 197, 94, 0.28) !important;
     }
-
-    html[data-theme="dark"] .option-btn.correct .option-letter,
-    html[data-theme="dark"] .option-btn.instant-correct .option-letter,
-    html[data-theme="dark"] .option-btn[data-correct="true"] .option-letter {
+    :is(html[data-theme="dark"], html.dark, body.dark, body.dark-mode, [data-theme="dark"]) .option-btn.dm-correct .option-letter {
       background: #16a34a !important;
       border-color: #4ade80 !important;
       color: #ffffff !important;
     }
-
-    html[data-theme="dark"] .option-btn.wrong,
-    html[data-theme="dark"] .option-btn.incorrect,
-    html[data-theme="dark"] .option-btn.is-wrong,
-    html[data-theme="dark"] .option-btn.instant-wrong,
-    html[data-theme="dark"] .review-opt.wrong,
-    html[data-theme="dark"] .review-opt.user-wrong,
-    html[data-theme="dark"] .opt-wrong,
-    html[data-theme="dark"] .wrong-option,
-    body.dark .option-btn.wrong,
-    body.dark .option-btn.instant-wrong,
-    body.dark-mode .option-btn.wrong,
-    body.dark-mode .option-btn.instant-wrong {
-      background: rgba(239, 68, 68, 0.22) !important;
-      background-color: rgba(239, 68, 68, 0.22) !important;
+    :is(html[data-theme="dark"], html.dark, body.dark, body.dark-mode, [data-theme="dark"]) .option-btn.dm-wrong,
+    :is(html[data-theme="dark"], html.dark, body.dark, body.dark-mode, [data-theme="dark"]) .option-btn.dm-wrong:hover {
+      background: rgba(239, 68, 68, 0.30) !important;
+      background-color: rgba(239, 68, 68, 0.30) !important;
       border: 2px solid #ef4444 !important;
       color: #fee2e2 !important;
-      box-shadow: 0 0 0 2px rgba(239, 68, 68, 0.25), 0 8px 20px rgba(220, 38, 38, 0.2) !important;
-      opacity: 1 !important;
+      box-shadow: 0 0 0 2px rgba(239, 68, 68, 0.30) !important;
     }
-
-    html[data-theme="dark"] .option-btn.wrong .option-letter,
-    html[data-theme="dark"] .option-btn.instant-wrong .option-letter {
+    :is(html[data-theme="dark"], html.dark, body.dark, body.dark-mode, [data-theme="dark"]) .option-btn.dm-wrong .option-letter {
       background: #dc2626 !important;
       border-color: #f87171 !important;
       color: #ffffff !important;
     }
-
-    html[data-theme="dark"] .option-btn.dimmed,
-    html[data-theme="dark"] .option-btn:disabled:not(.correct):not(.instant-correct):not(.wrong):not(.instant-wrong) {
-      opacity: 0.68 !important;
-    }
   `;
         document.head.appendChild(style);
 
-        // 2) تلوين الخيارات تلقائياً بعد اختيار الإجابة (حتى لو الكود الأصلي مبيحطش الكلاس في الدارك مود)
-        function getCorrectIndex(q) {
+        const LETTER_MAP = { A: 0, B: 1, C: 2, D: 3, E: 4 };
+
+        function getBtnIndex(btn, btns) {
+            if (btn.dataset.index !== undefined && btn.dataset.index !== '') {
+                const n = Number(btn.dataset.index);
+                if (!Number.isNaN(n)) return n;
+            }
+            const letter = btn.querySelector('.option-letter')?.textContent?.trim().toUpperCase();
+            if (letter && LETTER_MAP[letter] !== undefined) return LETTER_MAP[letter];
+            return btns.indexOf(btn);
+        }
+
+        function getCorrectIdxFromData() {
+            if (typeof quizQuestions === 'undefined' || typeof currentIndex === 'undefined') return -1;
+            const q = quizQuestions[currentIndex];
             if (!q) return -1;
-            if (typeof q.answer === 'number') return q.answer;
-            if (typeof q.correct === 'number') return q.correct;
-            if (typeof q.correctAnswer === 'number') return q.correctAnswer;
-            if (typeof q.answer === 'string') {
-                const m = q.answer.trim().toUpperCase().match(/^[A-D]/);
-                if (m) return { A: 0, B: 1, C: 2, D: 3 }[m[0]];
+            const raw = q.answer ?? q.correct ?? q.correctAnswer;
+            if (typeof raw === 'number') return raw;
+            if (typeof raw === 'string') {
+                const m = raw.trim().toUpperCase().match(/^[A-E]/);
+                if (m) return LETTER_MAP[m[0]];
             }
             return -1;
         }
 
-        function applyFeedbackColors() {
-            if (typeof quizQuestions === 'undefined' || typeof userAnswers === 'undefined') return;
-            const btns = Array.from(document.querySelectorAll('#optionsContainer .option-btn, .options-container .option-btn, .option-btn'));
-            if (!btns.length) return;
+        function getCorrectIdxFromDOM(root, btns) {
+            const byClass = btns.findIndex((b) =>
+                b.classList.contains('correct') || b.dataset.correct === 'true'
+            );
+            if (byClass >= 0) return byClass;
 
-            const idx = (typeof currentIndex !== 'undefined') ? currentIndex : 0;
-            const q = quizQuestions[idx];
-            if (!q) return;
-
-            const qKey = q.id !== undefined ? q.id : idx;
-            const chosen = userAnswers[qKey] !== undefined ? userAnswers[qKey] : userAnswers[idx];
-            if (chosen === undefined || chosen === null) return;
-
-            const correctIdx = getCorrectIndex(q);
-
-            btns.forEach((btn, i) => {
-                const optIdx = btn.dataset.index !== undefined ? Number(btn.dataset.index) : i;
-                btn.classList.remove('correct', 'instant-correct', 'wrong', 'instant-wrong', 'dimmed');
-                btn.removeAttribute('data-correct');
-
-                if (optIdx === correctIdx) {
-                    btn.classList.add('correct', 'instant-correct');
-                    btn.setAttribute('data-correct', 'true');
-                } else if (optIdx === chosen && chosen !== correctIdx) {
-                    btn.classList.add('wrong', 'instant-wrong');
-                } else {
-                    btn.classList.add('dimmed');
-                }
-            });
+            const text = (root.textContent || '');
+            const m = text.match(/right answer is:\s*([A-E])/i) || text.match(/الإجابة الصحيحة[:\s]*([A-E])/i);
+            if (m && LETTER_MAP[m[1].toUpperCase()] !== undefined) {
+                return LETTER_MAP[m[1].toUpperCase()];
+            }
+            return -1;
         }
 
-        // راقب أي تغيير يحصل في حاوية الأسئلة بعد الضغط على اختيار
-        const target = document.getElementById('quizScreen') || document.body;
-        const observer = new MutationObserver(() => {
-            requestAnimationFrame(applyFeedbackColors);
-        });
-        observer.observe(target, { childList: true, subtree: true, attributes: true });
+        function clearMarks(root) {
+            root.querySelectorAll('.option-btn').forEach((b) => b.classList.remove('dm-correct', 'dm-wrong'));
+        }
+
+        function paint(pickedHint) {
+            const root = document.getElementById('quizScreen') || document.body;
+            const btns = Array.from(root.querySelectorAll('.option-btn'));
+            if (!btns.length) return;
+
+            clearMarks(root);
+
+            let correctIdx = getCorrectIdxFromData();
+            if (correctIdx < 0) correctIdx = getCorrectIdxFromDOM(root, btns);
+            if (correctIdx < 0) return;
+
+            const correctBtn = btns.find((b) => getBtnIndex(b, btns) === correctIdx) || btns[correctIdx];
+
+            // لو المستخدم لسه ما اختارش في السؤال ده، ما نلونش حاجة
+            const selectedBtn =
+                btns.find((b) => b.classList.contains('selected') || b.classList.contains('active') || b.getAttribute('aria-pressed') === 'true') ||
+                (pickedHint && btns.includes(pickedHint) ? pickedHint : null);
+
+            const hasFeedbackText = /incorrect|wrong|correct|right answer/i.test(root.textContent || '');
+            if (!selectedBtn && !hasFeedbackText) return;
+
+            if (correctBtn) correctBtn.classList.add('dm-correct');
+
+            if (selectedBtn && selectedBtn !== correctBtn) {
+                selectedBtn.classList.add('dm-wrong');
+            }
+        }
 
         document.addEventListener('click', (e) => {
-            if (e.target && e.target.closest('.option-btn')) {
-                setTimeout(applyFeedbackColors, 30);
-                setTimeout(applyFeedbackColors, 140);
+            const optBtn = e.target.closest('.option-btn');
+            if (optBtn) {
+                [0, 60, 180].forEach((ms) => setTimeout(() => paint(optBtn), ms));
+                return;
+            }
+            if (e.target.closest('button')) {
+                setTimeout(() => clearMarks(document.getElementById('quizScreen') || document.body), 60);
             }
         });
     })();
