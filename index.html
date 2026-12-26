@@ -1116,7 +1116,7 @@
                     {
                         q: "12. Grinding the resultant clinker without the addition of gypsum and not more than 1% air entraining agents:",
                         options: ["High alumina cement", "High early strength cement", "Quick setting cement", "Portland slag cement"],
-                        answer: 2
+                        answer: 1
                     },
                     {
                         q: "13. Its initial setting time is 5 minutes and the final setting time is 30 minutes:",
@@ -1161,7 +1161,7 @@
                     {
                         q: "21. After which any cracks that may appear do not reunite:",
                         options: ["Final setting time", "Consistency", "Initial setting time", "Unsoundness"],
-                        answer: 0
+                        answer: 2
                     },
                     {
                         q: "22. The silicates with water form:",
@@ -1181,7 +1181,7 @@
                     {
                         q: "25. Water is then added to the raw materials so as to get a thick paste of which cakes are then made, this is in the:",
                         options: ["Mortar method", "Wet method", "Dry method", "All"],
-                        answer: 1
+                        answer: 2
                     },
                     {
                         q: "26. The raw materials are prepared in water in:",
@@ -1191,7 +1191,7 @@
                     {
                         q: "27. A process of cement manufacturing including cakes:",
                         options: ["Mortar method", "Wet method", "Dry method", "All"],
-                        answer: 1
+                        answer: 2
                     },
                     {
                         q: "28. Active silica is considered as:",
@@ -1707,84 +1707,101 @@
 
             let correct = 0;
             let wrong = 0;
-            let skipped = 0;
 
-            state.items.forEach((item, idx) => {
-                const chosen = state.answers[idx];
-                if (chosen === undefined) skipped++;
-                else if (chosen === item.answerOrigIndex) correct++;
-                else wrong++;
-            });
+            reviewList.innerHTML = "";
 
-            const total = state.items.length;
-            const percent = total ? Math.round((correct / total) * 100) : 0;
+            exam.questions.forEach((q, idx) => {
+                const userAns = state.answers[idx];
+                const isCorrect = userAns === q.correctIndex;
+                if (isCorrect) correct += 1;
+                else wrong += 1;
 
-            document.getElementById("scorePercent").textContent = `${percent}%`;
-            document.getElementById("scoreRing").style.background =
-                `conic-gradient(${percent >= 50 ? "var(--success)" : "var(--danger)"} ${percent}%, var(--border) ${percent}%)`;
+                const userText = userAns !== undefined ? q.options[userAns] : "لم تتم الإجابة";
+                const correctText = q.options[q.correctIndex] ?? "غير محدد";
 
-            let grade = "Needs More Practice";
-            if (percent >= 90) grade = "Excellent! Outstanding Work";
-            else if (percent >= 80) grade = "Very Good!";
-            else if (percent >= 65) grade = "Good Job!";
-            else if (percent >= 50) grade = "Passed – Keep Reviewing";
-
-            document.getElementById("resultGrade").textContent = grade;
-            document.getElementById("resultSub").textContent =
-                `${EXAM_BANK[state.examKey].title} – Performance Summary`;
-
-            document.getElementById("statScore").textContent = `${correct} / ${total}`;
-            document.getElementById("statCorrect").textContent = correct;
-            document.getElementById("statWrong").textContent = wrong;
-            document.getElementById("statSkipped").textContent = skipped;
-
-            document.getElementById("retryWrongBtn").style.display = wrong > 0 ? "inline-flex" : "none";
-
-            filterReview("all");
-            showView("resultsView");
-        }
-
-        function filterReview(type) {
-            document.querySelectorAll(".review-filters .btn").forEach(b => {
-                b.classList.toggle("btn-primary", b.dataset.filter === type);
-            });
-
-            const list = document.getElementById("reviewList");
-            list.innerHTML = "";
-
-            state.items.forEach((item, idx) => {
-                const chosen = state.answers[idx];
-                const status = chosen === undefined ? "skipped" : chosen === item.answerOrigIndex ? "correct" : "wrong";
-                if (type !== "all" && status !== type) return;
-
-                const chosenText = chosen !== undefined
-                    ? item.options.find(o => o.origIndex === chosen)?.text
-                    : "Not answered";
-                const correctText = item.options.find(o => o.origIndex === item.answerOrigIndex)?.text;
-
-                const card = document.createElement("div");
-                card.className = `review-card r-${status}`;
-                card.innerHTML = `
-          <div style="font-weight:600;">${item.q}</div>
-          <div class="review-meta">
-            <span style="color:${status === "correct" ? "var(--success)" : status === "wrong" ? "var(--danger)" : "var(--warning)"};">
-              Your answer: <strong>${chosenText}</strong>
-            </span>
-            <span style="color:var(--success);">
-              Correct answer: <strong>${correctText}</strong>
-            </span>
+                const item = document.createElement("div");
+                item.className = `review-item ${isCorrect ? "is-correct" : "is-wrong"}`;
+                item.innerHTML = `
+          <div class="review-q">${escapeHtml(q.question)} ${isCorrect ? "✓" : "✕"}</div>
+          <div class="review-ans">
+            إجابتك: <strong>${escapeHtml(userText)}</strong><br />
+            الإجابة الصحيحة: <strong>${escapeHtml(correctText)}</strong>
           </div>
         `;
-                list.appendChild(card);
+                reviewList.appendChild(item);
             });
 
-            if (!list.innerHTML) {
-                list.innerHTML = `<p style="color:var(--text-muted); text-align:center; padding:16px;">No questions in this category.</p>`;
-            }
+            const pct = total > 0 ? ((correct / total) * 100).toFixed(1) : "0.0";
+            resCorrect.textContent = String(correct);
+            resWrong.textContent = String(wrong);
+            resPercent.textContent = `${pct}%`;
         }
 
-        // Init
-        checkSavedState();
+        function escapeHtml(str) {
+            return String(str)
+                .replaceAll("&", "&amp;")
+                .replaceAll("<", "&lt;")
+                .replaceAll(">", "&gt;")
+                .replaceAll('"', "&quot;")
+                .replaceAll("'", "&#39;");
+        }
+
+        homeBtn.addEventListener("click", () => showView("home"));
+        document.getElementById("back-to-home-from-res").addEventListener("click", () => showView("home"));
+
+        prevBtn.addEventListener("click", () => {
+            const exam = getActiveExam();
+            if (!exam) return;
+            const state = getExamState(exam.id);
+            if (state.currentIndex > 0) {
+                state.currentIndex -= 1;
+                persistState();
+                renderQuiz();
+            }
+        });
+
+        nextBtn.addEventListener("click", () => {
+            const exam = getActiveExam();
+            if (!exam) return;
+            const state = getExamState(exam.id);
+            if (state.answers[state.currentIndex] === undefined) {
+                helperNote.textContent = "يجب اختيار إجابة السؤال الحالي قبل الانتقال إلى Next Question.";
+                return;
+            }
+            if (state.currentIndex < exam.questions.length - 1) {
+                state.currentIndex += 1;
+                persistState();
+                renderQuiz();
+            }
+        });
+
+        finishBtn.addEventListener("click", () => {
+            const exam = getActiveExam();
+            if (!exam) return;
+            const state = getExamState(exam.id);
+            state.completed = true;
+            persistState();
+            renderResults();
+            showView("result");
+        });
+
+        function resetCurrentExam() {
+            const exam = getActiveExam();
+            if (!exam) return;
+            savedState[exam.id] = {
+                currentIndex: 0,
+                answers: {},
+                completed: false
+            };
+            persistState();
+            renderQuiz();
+            showView("quiz");
+        }
+
+        resetExamBtn.addEventListener("click", resetCurrentExam);
+        document.getElementById("retake-exam-btn").addEventListener("click", resetCurrentExam);
+
+        showView("home");
     </script>
 </body>
 
